@@ -805,8 +805,9 @@
           button.addEventListener("click", function () {
             if (session.picks[id] !== undefined) return;
             session.picks[id] = choice;
+            var coinEarned = choice === item.answer && ctx.rewardGrammar && ctx.rewardGrammar(id);
             ctx.saveProgress();
-            paint(true);
+            paint(true, coinEarned);
             next.focus({ preventScroll: true });
           });
           choices.appendChild(button);
@@ -840,7 +841,7 @@
         actions.appendChild(restart);
         wrap.appendChild(actions);
 
-        function paint(fresh) {
+        function paint(fresh, coinEarned) {
           var pick = session.picks[id];
           var done = pick !== undefined;
           var right = done && pick === item.answer;
@@ -852,7 +853,7 @@
           });
           next.disabled = !done;
           text.replaceWith(text = sentence(item, done ? item.answer : null));
-          feedback.textContent = done ? (right ? (fresh ? cheer() : "正解") : "不正解") : "";
+          feedback.textContent = done ? (right ? (fresh ? cheer() : "正解") + (coinEarned ? " · 1 コイン獲得" : "") : "不正解") : "";
           if (done) feedback.setAttribute("data-result", right ? "right" : "wrong");
           else feedback.removeAttribute("data-result");
           explain.textContent = "";
@@ -927,6 +928,7 @@
           box.appendChild(list);
         }
         var actions = el("div", "summary-actions");
+        if (ctx.gachaShortcut) actions.appendChild(ctx.gachaShortcut());
         if (wrong.length) {
           var retry = el("button", "secondary-button", "間違えた問題だけもう一度 · " + wrong.length + " 問");
           retry.type = "button";

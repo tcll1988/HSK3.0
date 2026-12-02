@@ -7,7 +7,10 @@
   var SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
   var FONT_SCALES = [0.9, 1, 1.1, 1.25, 1.4];
   var QUESTION_COUNTS = [10, 20, 30, "all"];
+  var PROGRESS_KEY = "hsk3-study-progress-v1";
+  var GACHA_KEY = "hsk3-study-gacha-v1";
   var vocab = window.HSK.prepareVocab(window.HSK_VOCAB);
+  var gachaDeck = window.HSK_GACHA.createDeck(vocab);
   function levelName(n) { return n === 7 ? "7–9" : String(n); }
   var entriesById = new Map(vocab.map(function (entry) { return [entry.id, entry]; }));
   var knownChars = new Set();
@@ -17,6 +20,8 @@
     });
   });
   var practiceLevels = new Map((window.HSK_GRAMMAR_PRACTICE || []).map(function (item) { return [item.id, item.level]; }));
+  var savedWalletText;
+  var walletChanged = false;
   var progress = loadProgress();
   var offerResume = !!progress.updatedAt;
   var batchSize = 20;
@@ -87,7 +92,9 @@
     listenButton: listenButton,
     makeAudioTarget: makeAudioTarget,
     markButtons: function () { markButtons(); },
-    audioNote: audioNote
+    audioNote: audioNote,
+    rewardGrammar: function (id) { return rewardCoin("grammar:" + id); },
+    gachaShortcut: gachaShortcut
   });
 
   /* "音声の例：好吧" when the recording says more than the word itself,
@@ -127,12 +134,11 @@
   }
 
   function validMode(mode) { return typeof mode === "string" && Object.prototype.hasOwnProperty.call(window.HSK.MODES, mode); }
-  /* "list" = 単語, a practice mode = 練習, "kanji" = 漢字, "grammar" = 文法. */
-  function validView(name) { return name === "list" || name === "kanji" || name === "grammar" || validMode(name); }
+  function validView(name) { return ["list", "kanji", "grammar", "gacha"].indexOf(name) !== -1 || validMode(name); }
 
   function loadProgress(source) {
     var saved = source;
-    if (!source) try { saved = JSON.parse(localStorage.getItem("hsk3-study-progress-v1")); } catch (error) {}
+    if (!source) try { saved = JSON.parse(localStorage.getItem(PROGRESS_KEY)); } catch (error) {}
     if (!saved || typeof saved !== "object" || Array.isArray(saved)) saved = {};
     function ids(value) {
       return Array.isArray(value) ? Array.from(new Set(value.filter(function (id) { return entriesById.has(id); }))) : [];
@@ -175,6 +181,18 @@
       updatedAt: Number.isFinite(saved.updatedAt) ? saved.updatedAt : 0
     };
     var today = window.HSK_STUDY.todayKey();
+    var savedGacha = saved.gacha;
+    var legacyGacha = null;
+    if (!source) {
+      try {
+        savedWalletText = localStorage.getItem(GACHA_KEY);
+        var separateWallet = JSON.parse(savedWalletText);
+        if (separateWallet && typeof separateWallet === "object" && !Array.isArray(separateWallet)) savedGacha = separateWallet;
+        else savedWalletText = null;
+      } catch (error) { savedWalletText = null; }
+      if (!savedGacha) try { legacyGacha = JSON.parse(localStorage.getItem("hanziGacha_v1")); } catch (error) {}
+    }
+    state.gacha = gachaDeck.load(savedGacha, legacyGacha, today);
     Object.keys(object(saved.reviews)).forEach(function (key) {
       if (entriesById.has(Number(key))) state.reviews[String(Number(key))] = window.HSK_STUDY.sanitizeReview(saved.reviews[key], today);
     });
@@ -186,10 +204,10 @@
       if (entriesById.has(Number(key)) && window.HSK_STUDY.isCalendarDay(saved.learnedDates[key])) state.learnedDates[String(Number(key))] = saved.learnedDates[key];
     });
     Object.keys(object(saved.sessions)).forEach(function (key) {
-      if (/^[1-7]:(gloss|hanzi|pinyin|listen):(normal|review|batch)$/.test(key)) state.sessions[key] = saved.sessions[key];
+      if (/^[1-7]:(gloss|hanzi|pinyin|listen):(normal|review|batch|card)$/.test(key)) state.sessions[key] = saved.sessions[key];
     });
     Object.keys(object(saved.activeKinds)).forEach(function (key) {
-      if (/^[1-7]:(gloss|hanzi|pinyin|listen)$/.test(key) && ["review", "batch"].indexOf(saved.activeKinds[key]) !== -1) state.activeKinds[key] = saved.activeKinds[key];
+      if (/^[1-7]:(gloss|hanzi|pinyin|listen)$/.test(key) && ["review", "batch", "card"].indexOf(saved.activeKinds[key]) !== -1) state.activeKinds[key] = saved.activeKinds[key];
     });
     for (var n = 1; n <= 7; n += 1) {
       var position = object(object(saved.listPositions)[n]);
@@ -204,7 +222,34 @@
     return state;
   }
 
+  // Give the wallet its own key so existing study tabs cannot overwrite it.
+  function syncGacha() {
+    if (walletChanged) return false;
+    try {
+      var latest = localStorage.getItem(GACHA_KEY);
+      if (latest === savedWalletText) return false;
+      var data = JSON.parse(latest);
+      if (!data || typeof data !== "object" || Array.isArray(data)) return false;
+      savedWalletText = latest;
+      var state = progress.gacha;
+      var shared = gachaDeck.load(data, null, window.HSK_STUDY.todayKey());
+      if (JSON.stringify(state) === JSON.stringify(shared)) return false;
+      // The mounted gacha view may be holding a reference to its level's pool.
+      Object.keys(state.pools).forEach(function (key) { Object.assign(state.pools[key], shared.pools[key]); });
+      shared.pools = state.pools;
+      Object.assign(state, shared);
+      return true;
+    } catch (error) { return false; }
+  }
+
   function saveProgress() {
+    syncGacha();
+    if (walletChanged || !savedWalletText) try {
+      var walletText = JSON.stringify(progress.gacha);
+      localStorage.setItem(GACHA_KEY, walletText);
+      savedWalletText = walletText;
+      walletChanged = false;
+    } catch (error) {}
     progress.level = level;
     progress.view = view;
     progress.lastPracticeView = lastPracticeView;
@@ -216,8 +261,14 @@
         size: round.length
       };
     }
-    try { localStorage.setItem("hsk3-study-progress-v1", JSON.stringify(progress)); } catch (error) {}
+    try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch (error) {}
   }
+
+  window.addEventListener("storage", function (event) {
+    if (event.key !== GACHA_KEY || !syncGacha()) return;
+    var panel = app.querySelector(".gacha-panel");
+    if (panel) panel.dispatchEvent(new Event("gacha-wallet-change"));
+  });
 
   function setNavigation() {
     // Keep explicit shared links useful while allowing reload to keep the current screen.
@@ -229,7 +280,7 @@
 
   function activateRound() {
     var base = level + ":" + view;
-    practiceKind = ["review", "batch"].indexOf(progress.activeKinds[base]) !== -1 ? progress.activeKinds[base] : "normal";
+    practiceKind = ["review", "batch", "card"].indexOf(progress.activeKinds[base]) !== -1 ? progress.activeKinds[base] : "normal";
     activeSessionKey = base + ":" + practiceKind;
     var saved = progress.sessions[activeSessionKey];
     try {
@@ -241,7 +292,9 @@
         var nextEntry = entriesById.get(batchContext.nextId);
         batchContext = { firstId: batchContext.firstId, nextId: nextEntry && nextEntry.level === level ? nextEntry.id : null, filter: ["new", "learned"].indexOf(batchContext.filter) !== -1 ? batchContext.filter : "all" };
       }
-      if (practiceKind !== "normal" && (!Array.isArray(reviewIds) || !reviewIds.length || reviewIds.length > (practiceKind === "batch" ? 20 : 10) || new Set(reviewIds).size !== reviewIds.length || !reviewIds.every(function (id) { var entry = entriesById.get(id); return entry && entry.level === level; }))) throw new Error("invalid review");
+      var targetLimit = practiceKind === "card" ? 1 : practiceKind === "batch" ? 20 : 10;
+      if (practiceKind !== "normal" && (!Array.isArray(reviewIds) || !reviewIds.length || reviewIds.length > targetLimit || new Set(reviewIds).size !== reviewIds.length || !reviewIds.every(function (id) { var entry = entriesById.get(id); return entry && entry.level === level; }))) throw new Error("invalid review");
+      if (practiceKind === "card" && view === "listen" && !window.HSK.listenable(entriesById.get(reviewIds[0]))) throw new Error("card uses an example recording");
       round = window.HSK.buildRound(vocab, level, view, sessionSeed, reviewIds ? reviewIds.length : Number.isInteger(saved.size) && saved.size > 0 ? saved.size : 10, reviewIds);
       questionIndex = saved.questionIndex;
       if (!Number.isInteger(questionIndex) || questionIndex < 0 || questionIndex >= round.length || (saved.answers.length !== questionIndex && saved.answers.length !== questionIndex + 1) || !saved.answers.every(function (answer) { return Number.isInteger(answer) && answer >= 0 && answer < 4; }) || (saved.complete && saved.answers.length !== round.length)) throw new Error("invalid answers");
@@ -287,16 +340,60 @@
     });
   }
 
-  function beginReview(ids) {
+  function beginReview(ids, kind) {
     var targets = Array.from(new Set(ids)).slice(0, 10);
     if (!targets.length) return;
     saveProgress();
     if (!validMode(view)) view = lastPracticeView;
+    if (kind === "card" && view === "listen" && !window.HSK.listenable(entriesById.get(targets[0]))) view = "gloss";
     sessionSeed = fixedSeed;
-    startRound(targets, "review");
+    startRound(targets, kind || "review");
     offerResume = false;
     render();
     focusContent();
+  }
+
+  function rewardCoin(key) {
+    syncGacha();
+    var earned = window.HSK_GACHA.reward(progress.gacha, key, window.HSK_STUDY.todayKey());
+    if (earned) walletChanged = true;
+    return earned;
+  }
+
+  function gachaShortcut(label) {
+    var button = el("button", "secondary-button", label || "単語ガチャを開く");
+    button.type = "button";
+    button.addEventListener("click", function () { app.querySelector('[data-section="gacha"]').click(); });
+    return button;
+  }
+
+  function renderGacha() {
+    syncGacha();
+    return window.HSK_GACHA.render({
+      el: el,
+      level: level,
+      levelName: levelName(level),
+      state: progress.gacha,
+      deck: gachaDeck,
+      draw: function () {
+        syncGacha();
+        var card = gachaDeck.draw(progress.gacha, level);
+        if (card) {
+          walletChanged = true;
+          saveProgress();
+        }
+        return card;
+      },
+      listenButton: listenButton,
+      audioNote: audioNote,
+      normalizeSearch: normalizeSearch,
+      review: function (id) { beginReview([id], "card"); },
+      practice: function () {
+        var key = level + ":" + lastPracticeView;
+        if (progress.activeKinds[key] === "card") progress.activeKinds[key] = "normal";
+        app.querySelector('[data-section="practice"]').click();
+      }
+    });
   }
 
   function beginBatch(entries, context) {
@@ -323,7 +420,7 @@
     var box = el("div", "resume-card");
     var position = rememberedPosition();
     var entry = entriesById.get(position.entryId);
-    box.appendChild(el("p", null, "HSK " + levelName(level) + " · " + (view === "list" ? (entry ? entry.hanzi + " から" : "前回の単語から") : view === "kanji" ? "漢字の続きから" : view === "grammar" ? "文法の続きから" : "前回の練習から")));
+    box.appendChild(el("p", null, "HSK " + levelName(level) + " · " + (view === "list" ? (entry ? entry.hanzi + " から" : "前回の単語から") : view === "kanji" ? "漢字の続きから" : view === "grammar" ? "文法の続きから" : view === "gacha" ? "単語ガチャ" : "前回の練習から")));
     var button = el("button", "secondary-button", "続きから学ぶ");
     button.type = "button";
     button.setAttribute("data-resume", "");
@@ -635,7 +732,8 @@
     var content = el("div", "study-content");
     content.appendChild(renderRecording());
     if (validMode(view)) content.appendChild(renderViews());
-    content.appendChild(view === "list" ? renderList() : view === "kanji" ? views.renderKanji(level) : view === "grammar" ? views.renderGrammar(level) : renderPractice());
+    var pages = { list: renderList, gacha: renderGacha, kanji: views.renderKanji, grammar: views.renderGrammar };
+    content.appendChild((pages[view] || renderPractice)(level));
     layout.appendChild(content);
     app.appendChild(layout);
     applyPreferences();
@@ -726,7 +824,8 @@
     var bar = el("nav", "sections");
     bar.setAttribute("aria-label", "学習エリア");
     [["list", "単語", "見て・聞いて覚える"], ["practice", "練習", "問題で確かめる"],
-      ["kanji", "漢字", "読める字・書ける字"], ["grammar", "文法", "大綱の文法項目"]].forEach(function (item) {
+      ["kanji", "漢字", "読める字・書ける字"], ["grammar", "文法", "大綱の文法項目"],
+      ["gacha", "単語ガチャ", "練習でコインを集める"]].forEach(function (item) {
       var active = item[0] === "practice" ? validMode(view) : view === item[0];
       var button = el("button", "section-button");
       button.type = "button";
@@ -853,6 +952,7 @@
       ["listen", "音声で選ぶ"]
     ];
     items.forEach(function (item) {
+      if (item[0] === "listen" && practiceKind === "card" && !window.HSK.listenable(entriesById.get(reviewIds[0]))) return;
       var button = el("button", null, item[1]);
       button.type = "button";
       button.setAttribute("data-view", item[0]);
@@ -960,13 +1060,14 @@
       var file = input.files[0];
       if (!file) return;
       try {
-        if (file.size > 1024 * 1024) throw new Error("size");
+        if (file.size > 4 * 1024 * 1024) throw new Error("size");
         var data = JSON.parse(await file.text());
         if (token !== request) return;
         if (!data || data.format !== "hsk3-study-backup" || data.version !== 1 || !data.progress || !Array.isArray(data.progress.learnedIds) || !Array.isArray(data.progress.wrongIds) || !data.preferences || typeof data.preferences !== "object" || Array.isArray(data.preferences)) throw new Error("format");
-        pending = { progress: loadProgress(data.progress), preferences: loadPreferences(data.preferences) };
+        pending = { progress: loadProgress(data.progress), preferences: loadPreferences(data.preferences), hasWallet: !!data.progress.gacha };
         preview.textContent = "";
         preview.appendChild(el("p", null, "学習済み " + pending.progress.learnedIds.length + " 語・復習記録 " + Object.keys(pending.progress.reviews).length + " 語。このブラウザの記録を置き換えます。"));
+        if (pending.hasWallet) preview.appendChild(el("p", null, "単語ガチャ · " + pending.progress.gacha.coins + " コイン・カード " + Object.keys(pending.progress.gacha.owned).length + " 種類"));
         var confirm = el("button", "secondary-button", "この記録を読み込む");
         confirm.type = "button";
         confirm.setAttribute("data-confirm-import", "");
@@ -975,7 +1076,10 @@
           clearTimeout(scrollTimer);
           scrollTimer = null;
           stopAudio();
+          syncGacha();
+          if (!pending.hasWallet) pending.progress.gacha = progress.gacha;
           progress = pending.progress;
+          walletChanged = pending.hasWallet;
           preferences = pending.preferences;
           level = progress.level;
           view = progress.view;
@@ -1360,7 +1464,8 @@
     var panel = el("section", "panel practice");
     panel.setAttribute("data-mode", view);
     var practiceHead = el("div", "practice-head");
-    practiceHead.appendChild(el("h2", null, (practiceKind === "review" ? "復習 · " : practiceKind === "batch" ? "このグループ · " : "") + practiceTitle(view)));
+    var practiceLabel = { review: "復習 · ", batch: "このグループ · ", card: "カードの復習 · " };
+    practiceHead.appendChild(el("h2", null, (practiceLabel[practiceKind] || "") + practiceTitle(view)));
     var score = el("p", "meta score", "正解 " + correctCount + " / " + round.length);
     practiceHead.appendChild(score);
     panel.appendChild(practiceHead);
@@ -1565,6 +1670,7 @@
       panel.appendChild(review);
     }
     var actions = el("div", "summary-actions");
+    actions.appendChild(gachaShortcut(practiceKind === "card" ? "単語ガチャに戻る" : "単語ガチャを開く"));
     if (mistakes.length) {
       var retry = el("button", "secondary-button", "今回の間違いだけ復習 · " + mistakes.length + " 語");
       retry.type = "button";
@@ -1632,10 +1738,12 @@
     answered = true;
     var question = currentQuestion();
     var ok = window.HSK.scoreChoice(question, index);
+    var coinEarned = false;
     answers[questionIndex] = index;
     if (ok) {
       correctCount += 1;
-      if (practiceKind === "review") {
+      coinEarned = rewardCoin(view + ":" + question.entryId);
+      if (practiceKind === "review" || (practiceKind === "card" && progress.reviews[question.entryId])) {
         progress.reviews[question.entryId] = window.HSK_STUDY.reviewCorrect(progress.reviews[question.entryId]);
         if (window.HSK_STUDY.isMastered(progress.reviews[question.entryId])) progress.wrongIds = progress.wrongIds.filter(function (id) { return id !== question.entryId; });
       }
@@ -1645,18 +1753,18 @@
       if (progress.wrongIds.indexOf(question.entryId) === -1) progress.wrongIds.push(question.entryId);
     }
     saveProgress();
-    paintAnswer(app.querySelector(".practice"), index);
+    paintAnswer(app.querySelector(".practice"), index, coinEarned);
     app.querySelector("[data-next]").focus({ preventScroll: true });
     var review = app.querySelector(".review-controls");
     if (review) review.replaceWith(renderReviewControls());
     refreshDaily();
   }
 
-  function paintAnswer(panel, index) {
+  function paintAnswer(panel, index, coinEarned) {
     var question = currentQuestion();
     var ok = window.HSK.scoreChoice(question, index);
     var feedback = panel.querySelector("[data-feedback]");
-    feedback.textContent = ok ? "正解" : "不正解";
+    feedback.textContent = ok ? "正解" + (coinEarned ? " · 1 コイン獲得" : "") : "不正解";
     feedback.setAttribute("data-result", ok ? "right" : "wrong");
     if (!ok) {
       var correct = question.choices.find(function (choice) { return choice.keyed; });
