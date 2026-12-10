@@ -189,6 +189,304 @@ function serve() {
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
 }
 
+function gachaFixture() {
+  const win = load(['js/hsk.js', 'data/vocab.js', 'data/gacha-cards.js', 'js/gacha.js']);
+  const vocab = win.HSK.prepareVocab(win.HSK_VOCAB);
+  return { win, vocab, deck: win.HSK_GACHA.createDeck(vocab) };
+}
+
+const GACHA_DAY = '2026-12-01';
+const NEXT_GACHA_DAY = '2026-12-02';
+const GACHA_LEVELS = [1, 2, 3, 4, 5, 6, 7];
+
+test('gacha covers every exact vocabulary ID, with all four tiers in every level', () => {
+  const { vocab, deck } = gachaFixture();
+  const byId = new Map(vocab.map(entry => [entry.id, entry]));
+  const cards = GACHA_LEVELS.flatMap(level => Array.from(deck.cardsForLevel(level)));
+  assert.equal(cards.length, 11000);
+  assert.equal(new Set(cards.map(card => card.entry.id)).size, 11000);
+  assert.deepEqual(cards.map(card => card.entry.id).sort((a, b) => a - b), Array.from({ length: 11000 }, (_, index) => index + 1));
+  for (const card of cards) {
+    assert.equal(card.entry, byId.get(card.entry.id), 'card uses the actual prepared vocabulary entry');
+    assert.ok(['N', 'R', 'SR', 'SSR'].includes(card.rarity));
+  }
+  for (const [index, level] of GACHA_LEVELS.entries()) {
+    const pool = deck.cardsForLevel(level);
+    assert.equal(pool.length, [300, 200, 500, 1000, 1600, 1800, 5600][index]);
+    assert.ok(pool.every(card => card.entry.level === level));
+    for (const rarity of ['N', 'R', 'SR', 'SSR']) {
+      assert.ok(pool.some(card => card.rarity === rarity), 'HSK ' + level + ' has ' + rarity + ' cards');
+    }
+  }
+});
+
+test('gacha draw rates and seeded results are deterministic in every level', () => {
+  const { deck } = gachaFixture();
+  function seeded(seed) {
+    return () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 0x100000000;
+    };
+  }
+  for (const level of GACHA_LEVELS) {
+    for (const [roll, rarity] of [[0, 'SSR'], [0.02999, 'SSR'], [0.03, 'SR'], [0.12999, 'SR'], [0.13, 'R'], [0.39999, 'R'], [0.4, 'N'], [0.99999, 'N']]) {
+      const state = deck.load(null, null, GACHA_DAY);
+      const card = deck.draw(state, level, () => roll);
+      assert.equal(card.rarity, rarity, 'HSK ' + level + ' roll ' + roll);
+      assert.equal(card.entry.level, level);
+      assert.equal(state.coins, 6, 'a first draw spends three of the nine welcome coins');
+      assert.equal(state.owned[card.entry.id], 1);
+      assert.equal(state.pools[level].last, card.entry.id);
+    }
+    const first = deck.load({ coins: 100 }, null, GACHA_DAY);
+    const second = deck.load({ coins: 100 }, null, GACHA_DAY);
+    const firstRandom = seeded(100 + level);
+    const secondRandom = seeded(100 + level);
+    const firstIds = Array.from({ length: 20 }, () => deck.draw(first, level, firstRandom).entry.id);
+    const secondIds = Array.from({ length: 20 }, () => deck.draw(second, level, secondRandom).entry.id);
+    assert.deepEqual(firstIds, secondIds);
+    assert.deepEqual(clone(first), clone(second));
+  }
+});
+
+test('gacha guarantees SR or SSR on the tenth miss independently for every level', () => {
+  const { deck } = gachaFixture();
+  for (const level of GACHA_LEVELS) {
+    const state = deck.load({ coins: 100 }, null, GACHA_DAY);
+    for (let draw = 1; draw <= 9; draw += 1) {
+      assert.equal(deck.draw(state, level, () => 0.9).rarity, 'N');
+      assert.equal(state.pools[level].misses, draw);
+    }
+    for (const other of GACHA_LEVELS.filter(value => value !== level)) {
+      assert.equal(state.pools[other].misses, 0, 'other levels keep their own pity counter');
+      assert.equal(state.pools[other].last, null);
+    }
+    const beforeTenth = clone(state);
+    assert.equal(deck.draw(state, level, () => 0.9).rarity, 'SR');
+    assert.equal(state.pools[level].misses, 0);
+    const alternate = deck.load(beforeTenth, null, GACHA_DAY);
+    assert.equal(deck.draw(alternate, level, () => 0.1).rarity, 'SSR');
+    assert.equal(alternate.pools[level].misses, 0);
+  }
+});
+
+test('gacha returns one coin for duplicates without changing the rolled tier', () => {
+  const { deck } = gachaFixture();
+  for (const level of GACHA_LEVELS) {
+    const commons = deck.cardsForLevel(level).filter(card => card.rarity === 'N');
+    const owned = Object.fromEntries(commons.map(card => [card.entry.id, 1]));
+    const state = deck.load({ coins: 9, owned }, null, GACHA_DAY);
+    const card = deck.draw(state, level, () => 0.9);
+    assert.equal(card.rarity, 'N', 'a complete N tier is not rerolled into a rarer tier');
+    assert.equal(state.pools[level].duplicate, true);
+    assert.equal(state.owned[card.entry.id], 2);
+    assert.equal(state.coins, 7, 'three-coin price minus one-coin duplicate return');
+
+    const freshId = commons[0].entry.id;
+    delete owned[freshId];
+    const almostComplete = deck.load({ coins: 9, owned }, null, GACHA_DAY);
+    const rolls = [0.9, 0.1, 0];
+    assert.equal(deck.draw(almostComplete, level, () => rolls.shift()).entry.id, freshId);
+    assert.equal(almostComplete.pools[level].duplicate, false);
+    assert.equal(almostComplete.coins, 6);
+  }
+  const poor = deck.load({ coins: 2 }, null, GACHA_DAY);
+  const unchanged = clone(poor);
+  assert.equal(deck.draw(poor, 1, () => { throw new Error('an unaffordable draw must not roll'); }), null);
+  assert.deepEqual(clone(poor), unchanged);
+});
+
+test('gacha question rewards survive a refresh and become available on the next day', () => {
+  const { win, deck } = gachaFixture();
+  let state = deck.load(null, null, GACHA_DAY);
+  assert.equal(win.HSK_GACHA.reward(state, 'gloss:358', GACHA_DAY), true);
+  assert.equal(state.coins, 10);
+  assert.equal(win.HSK_GACHA.reward(state, 'gloss:358', GACHA_DAY), false);
+  state = deck.load(clone(state), null, GACHA_DAY);
+  assert.equal(win.HSK_GACHA.reward(state, 'gloss:358', GACHA_DAY), false);
+  assert.equal(state.coins, 10);
+  assert.equal(win.HSK_GACHA.reward(state, 'grammar:g1-01', GACHA_DAY), true);
+  assert.equal(state.coins, 11);
+  state = deck.load(clone(state), null, NEXT_GACHA_DAY);
+  assert.equal(win.HSK_GACHA.reward(state, 'gloss:358', NEXT_GACHA_DAY), true);
+  assert.equal(state.coins, 12);
+  assert.equal(win.HSK_GACHA.reward(state, 'gloss:358', NEXT_GACHA_DAY), false);
+});
+
+test('gacha migrates only known legacy illustrations and keeps existing numeric card IDs', () => {
+  const { deck } = gachaFixture();
+  const legacy = { coins: 31, owned: { '花': 2, '猫': 3, '爱': 4, '写': 5, '盘算': 6, '未收录的旧卡': 7 } };
+  const migrated = deck.load(null, legacy, GACHA_DAY);
+  assert.equal(migrated.coins, 31);
+  assert.deepEqual(clone(migrated.owned), { 119: 3, 358: 2 });
+  assert.equal(migrated.owned[357], undefined, 'legacy flower must not become 花1 (to spend)');
+  const modern = deck.load({ coins: 22, owned: { 357: 2, 358: 1, 8400: 3, 11000: 4 } }, legacy, GACHA_DAY);
+  assert.equal(modern.coins, 22);
+  assert.deepEqual(clone(modern.owned), { 357: 2, 358: 1, 8400: 3, 11000: 4 });
+});
+
+test('gacha draws a card, plays its recording and awards one coin per question', async () => {
+  const server = await serve();
+  let browser;
+  try {
+    browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.addInitScript(() => { Math.random = () => 0.9; });
+    await page.clock.setFixedTime(new Date(GACHA_DAY + 'T12:00:00Z'));
+    await page.goto('http://127.0.0.1:' + server.address().port + '/index.html?level=1&view=gacha');
+    const coins = () => page.locator('[data-gacha-coins]').innerText();
+    assert.match(await coins(), /9 コイン/);
+    await page.locator('[data-gacha-pull]').click();
+    assert.match(await coins(), /6 コイン/);
+    const listen = page.locator('.gacha-result button[data-audio-id]');
+    const cardId = Number(await listen.getAttribute('data-audio-id'));
+    const word = await page.evaluate(id => window.HSK_PAGE.vocab.find(entry => entry.id === id), cardId);
+    assert.equal(word.level, 1);
+    assert.equal(await page.locator('.gacha-word').innerText(), word.hanzi);
+    await listen.click();
+    await page.waitForFunction(file => {
+      const player = document.querySelector('[data-player]');
+      return player.currentSrc.includes(file) && !player.paused && player.currentTime > 0;
+    }, word.audio);
+    await page.reload();
+    assert.match(await coins(), /6 コイン/);
+    assert.equal(await page.locator('.gacha-word').innerText(), word.hanzi);
+    await page.locator('[data-gacha-ownership]').selectOption('owned');
+    assert.equal(await page.locator('[data-gacha-card="' + cardId + '"]').count(), 1);
+
+    async function answerCard() {
+      await page.locator('[data-gacha-review]').click();
+      const question = await page.evaluate(() => window.HSK_PAGE.question());
+      assert.equal(question.entryId, cardId);
+      await page.locator('[data-choice-index="' + question.choices.findIndex(choice => choice.keyed) + '"]').click();
+    }
+    await answerCard();
+    assert.match(await page.locator('[data-feedback]').innerText(), /1 コイン獲得/);
+    await page.locator('[data-next]').click();
+    await page.getByRole('button', { name: '単語ガチャに戻る' }).click();
+    assert.match(await coins(), /7 コイン/);
+    await page.reload();
+    await answerCard();
+    assert.equal(await page.locator('[data-feedback]').innerText(), '正解');
+    await page.locator('[data-section="gacha"]').click();
+    assert.match(await coins(), /7 コイン/);
+    await page.clock.setFixedTime(new Date(NEXT_GACHA_DAY + 'T12:00:00Z'));
+    await page.reload();
+    await answerCard();
+    assert.match(await page.locator('[data-feedback]').innerText(), /1 コイン獲得/);
+    await page.locator('[data-section="gacha"]').click();
+    assert.match(await coins(), /8 コイン/);
+    await page.locator('.levels [data-level="7"]').click();
+    assert.match(await page.locator('.gacha-heading').innerText(), /HSK 7–9/);
+    assert.equal(await page.locator('.gacha-word').count(), 0, 'another level does not show the old level\'s result');
+    await page.locator('.levels [data-level="1"]').click();
+    assert.equal(await page.locator('.gacha-word').innerText(), word.hanzi);
+    await page.reload();
+    assert.equal(await page.locator('.gacha-word').innerText(), word.hanzi);
+    const layout = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    assert.ok(layout <= 1, 'gacha fits the mobile viewport');
+    assert.deepEqual(errors, []);
+  } finally {
+    if (browser) await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+});
+
+test('gacha browser: legacy cards, collection filters and pagination work on small screens', async () => {
+  const server = await serve();
+  let browser;
+  try {
+    browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.addInitScript(() => {
+      if (localStorage.getItem('__gacha-legacy-test-seeded')) return;
+      localStorage.setItem('hanziGacha_v1', JSON.stringify({ coins: 31, owned: { '花': 2, '猫': 3, '爱': 4, '写': 5, '未收录的旧卡': 6 } }));
+      localStorage.setItem('__gacha-legacy-test-seeded', '1');
+    });
+    await page.goto('http://127.0.0.1:' + server.address().port + '/index.html?level=2&view=gacha');
+    assert.match(await page.locator('[data-gacha-coins]').innerText(), /31 コイン/);
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('hsk3-study-progress-v1')).gacha);
+    assert.deepEqual(saved.owned, { 119: 3, 358: 2 });
+    const flower = await page.evaluate(() => window.HSK_PAGE.vocab.find(entry => entry.id === 358));
+
+    await page.locator('[data-gacha-ownership]').selectOption('owned');
+    assert.equal(await page.locator('.gacha-tile').count(), 1);
+    await page.locator('[data-gacha-card="358"]').click();
+    assert.equal(await page.locator('.gacha-word').innerText(), flower.hanzi);
+    assert.equal(await page.locator('.gacha-pinyin').innerText(), flower.pinyin);
+    assert.equal(await page.locator('.gacha-gloss').innerText(), flower.gloss);
+    assert.equal(await page.locator('.gacha-result [data-audio-id]').getAttribute('data-audio-id'), '358');
+    await page.locator('[data-gacha-review]').click();
+    assert.equal(await page.evaluate(() => window.HSK_PAGE.question().entryId), 358);
+    await page.locator('[data-section="gacha"]').click();
+
+    await page.locator('[data-gacha-ownership]').selectOption('all');
+    const visibleIds = () => page.locator('.gacha-tile').evaluateAll(tiles => tiles.map(tile => Number(tile.dataset.gachaCard || tile.dataset.gachaMissing)));
+    const firstPage = await visibleIds();
+    assert.equal(firstPage.length, 24, 'the collection renders a bounded page instead of all 200 entries');
+    assert.equal(new Set(firstPage).size, 24);
+    assert.equal(await page.locator('[data-gacha-page-prev]').isDisabled(), true);
+    assert.equal(await page.locator('[data-gacha-page-next]').isEnabled(), true);
+    const firstStatus = await page.locator('[data-gacha-page-status]').innerText();
+    await page.locator('[data-gacha-page-next]').click();
+    const secondPage = await visibleIds();
+    assert.equal(secondPage.length, 24);
+    assert.ok(secondPage.every(id => !firstPage.includes(id)), 'next page has different exact vocabulary IDs');
+    assert.notEqual(await page.locator('[data-gacha-page-status]').innerText(), firstStatus);
+    await page.locator('[data-gacha-page-prev]').click();
+    assert.deepEqual(await visibleIds(), firstPage);
+
+    await page.locator('[data-gacha-rarity]').selectOption('SSR');
+    const ssrCount = await page.evaluate(() => window.HSK_GACHA.createDeck(window.HSK_PAGE.vocab).cardsForLevel(2).filter(card => card.rarity === 'SSR').length);
+    assert.equal(await page.locator('.gacha-tile').count(), Math.min(ssrCount, 24));
+    assert.ok(await page.locator('.gacha-tile').evaluateAll(tiles => tiles.every(tile => tile.dataset.rarity === 'SSR')));
+    await page.locator('[data-gacha-rarity]').selectOption('all');
+    await page.locator('[data-gacha-search]').fill(flower.hanzi);
+    assert.deepEqual(await visibleIds(), [358], 'search preserves the 花2 flower sense');
+    await page.locator('[data-gacha-search]').fill('花1');
+    assert.deepEqual(await visibleIds(), [357], 'the separate 花1 spending sense remains searchable');
+    await page.locator('[data-gacha-search]').fill('見つからない検索語xyz');
+    assert.equal(await page.locator('.gacha-tile').count(), 0);
+    assert.equal(await page.locator('[data-gacha-page-next]').isDisabled(), true);
+    await page.locator('[data-gacha-search]').fill('');
+    await page.locator('[data-gacha-ownership]').selectOption('missing');
+    assert.equal(await page.locator('.gacha-tile').count(), 24);
+    assert.equal(await page.locator('[data-gacha-card]').count(), 0);
+    assert.equal(await page.locator('[data-gacha-missing]').count(), 24);
+
+    await page.locator('.levels [data-level="1"]').click();
+    await page.locator('[data-gacha-ownership]').selectOption('owned');
+    assert.deepEqual(await visibleIds(), [119]);
+    await page.locator('[data-gacha-card="119"]').click();
+    assert.equal(await page.locator('.gacha-result [data-audio-id]').getAttribute('data-audio-id'), '119');
+    await page.locator('.levels [data-level="2"]').click();
+    await page.locator('[data-gacha-ownership]').selectOption('owned');
+    assert.deepEqual(await visibleIds(), [358]);
+    await page.locator('[data-gacha-card="358"]').click();
+    assert.equal(await page.locator('.gacha-word').innerText(), flower.hanzi);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1, '390px collection fits');
+
+    await page.evaluate(() => localStorage.setItem('hsk3-study-preferences-v1', JSON.stringify({ fontScale: 1.4 })));
+    await page.setViewportSize({ width: 320, height: 844 });
+    await page.reload();
+    assert.match(await page.locator('[data-gacha-coins]').innerText(), /31 コイン/);
+    await page.locator('[data-gacha-ownership]').selectOption('owned');
+    assert.deepEqual(await visibleIds(), [358]);
+    await page.locator('[data-gacha-card="358"]').click();
+    assert.equal(await page.locator('.gacha-gloss').innerText(), flower.gloss);
+    assert.equal(await page.evaluate(() => document.documentElement.style.fontSize), '140%');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1, '320px collection and result fit at the largest font');
+    assert.deepEqual(errors, []);
+  } finally {
+    if (browser) await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+});
+
 test('browser: words, recordings, 漢字, 文法 and practice work from a folder and from a server', async (t) => {
   const server = await serve();
   const browser = await chromium.launch({
