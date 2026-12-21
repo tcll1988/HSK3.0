@@ -854,12 +854,12 @@
     mockLink.appendChild(el("strong", null, "様巻・模擬試験"));
     mockLink.appendChild(el("span", null, "公式1–9級・口語 音声解説つき"));
     bar.appendChild(mockLink);
-    // もう1つの様巻演習（exam/、原題ページを表示する版）への入口。今の級のサンプル問題を開きます。
+    // サンプル問題演習（exam/）への入口。今の級のサンプル問題を開きます。
     var exam = el("a", "section-button exam-link");
     exam.href = "exam/index.html?paper=" + (level >= 7 ? "S79" : "S" + level) + "#home";
     exam.setAttribute("data-exam-link", "");
-    exam.appendChild(el("strong", null, "様巻演習（冊子版）"));
-    exam.appendChild(el("span", null, "原題ページで練習・解説つき"));
+    exam.appendChild(el("strong", null, "サンプル問題演習"));
+    exam.appendChild(el("span", null, "1問ずつ・日本語の解説つき"));
     bar.appendChild(exam);
     return bar;
   }

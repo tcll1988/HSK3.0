@@ -1,550 +1,472 @@
-// HSK 3.0 サンプル問題の演習画面（HSKQ の chatgpt 版と同じ構成）。
+// 画面の切り替え：一覧、級のページ、練習、模擬試験、結果、見直し。
 const main=document.querySelector('main');
 const dialog=document.querySelector('dialog');
-const key=book.keys;
-const total=layout.scopes.reduce((a,s)=>a+s[1],0);
-const sections=layout.parts.map(p=>[p[1],p[3]]);
-const modes={all:'全'+total+'問の通し演習'};
-const ranges={all:[1,total]};
-for(const [scope] of layout.scopes){modes[scope]=scopeNames[scope];ranges[scope]=rangeOf(scope);}
-const singleScope=layout.scopes.length===1;
-const storeKey='hsk3-sample-'+paperId+'-v1';
-let state;
-try{state=JSON.parse(localStorage.getItem(storeKey))||{};}catch{state={};}
-state.drafts=state.drafts||{};
-state.history=state.history||[];
-state.preferences=state.preferences||{};
-let storageOK=true;
-const save=()=>{try{localStorage.setItem(storeKey,JSON.stringify(state));}catch{storageOK=false;}};
-const ids=mode=>Array.from({length:ranges[mode][1]-ranges[mode][0]+1},(_,i)=>ranges[mode][0]+i);
-const iconPaths={
- headphones:'<path d="M4 14v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="12" width="4" height="8" rx="2"/><rect x="17" y="12" width="4" height="8" rx="2"/>',
- book:'<path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/>',
- clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
- paper:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/>',
- pen:'<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13 7 4 4"/>',
- globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
- mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
- layers:'<path d="m3 8 9-5 9 5-9 5-9-5Zm1 5 8 4 8-4M4 17l8 4 8-4"/>',
- play:'<path d="m8 5 10 7-10 7Z" fill="currentColor" stroke="none"/>',
- history:'<path d="M3 10a9 9 0 1 1 2 8M3 4v6h6M12 7v5l3 2"/>'
-};
-const scopeIcons={listen:'headphones',read:'book',write:'pen',translate:'globe',speak:'mic'};
-const scopeStyles={listen:'mint',read:'gold',write:'mint',translate:'gold',speak:'mint'};
-const scopeDescriptions={
- listen:'音声を聞いて答えます。1問ずつ聞き直せます。',
- read:'問題冊子の文章を読み、答えを選びます。',
- write:'漢字や文、作文を書きます。作文は解答例・解説と照らして自己確認します。',
- translate:'外国語の文章を中国語に訳します（筆記・口頭）。',
- speak:'音声の指示を聞いて口頭で答えます。話した後で自己確認します。'
-};
-function icon(name){return '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+iconPaths[name]+'</svg>';}
-function section(n){return layout.parts.findIndex(p=>n<=p[0]);}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+let paper=null,pinyinTable=new Map(),allUnits=[],unitOf=new Map(),questionOf=new Map();
 
-const sessionLabels={practice:'練習モード',exam:'試験モード'};
-const orderLabels={original:'原題順',random:'ランダム順'};
-function draftId(scope,kind,order){return [scope,kind,order].join('/');}
-function validSettings(scope,kind,order){
- return Object.prototype.hasOwnProperty.call(modes,scope)&&
-  Object.prototype.hasOwnProperty.call(sessionLabels,kind)&&
-  Object.prototype.hasOwnProperty.call(orderLabels,order);
-}
-function questionOrder(scope,order){
- const list=ids(scope);
- if(order==='random'){
-  for(let i=list.length-1;i>0;i--){
-   const j=Math.floor(Math.random()*(i+1));
-   [list[i],list[j]]=[list[j],list[i]];
-  }
-  if(list.length>1&&list.every((n,i)=>n===ranges[scope][0]+i))list.push(list.shift());
- }
- return list;
-}
-function openSession(scope,kind,order){
- const id=draftId(scope,kind,order);
- if(!state.drafts[id]){
-  const sequence=questionOrder(scope,order);
-  state.drafts[id]={mode:scope,kind,order,sequence,at:sequence[0],answers:{},first:{},elapsed:0};
- }
- state.preferences[scope]={kind,order};
- save();
- const target='#run/'+id;
- if(location.hash===target)route();else location.hash=target;
-}
-function setup(scope){
- const pref=state.preferences[scope]||{kind:'practice',order:'original'};
- const radio=(name,value,title,description,checked)=>`<label class="setting-option"><input type="radio" name="${name}" value="${value}" ${checked?'checked':''}><span><strong>${title}</strong><small>${description}</small></span></label>`;
- main.innerHTML=`<div class="crumb"><a href="#home">問題演習</a><em>/</em>${modes[scope]}</div>
-  <div class="quiz-head"><div><small class="micro">HSK 3.0 · ${paperInfo.name} · ${ids(scope).length}問</small><h1>${modes[scope]}</h1></div></div>
-  <form id="session-settings" class="card settings">
-   <fieldset><legend>学習モード</legend><div class="setting-grid">
-   ${radio('kind','practice',sessionLabels.practice,'解答すると、正解とその理由が日本語で表示されます。間違えたら選び直してから進みます。',pref.kind==='practice')}
-   ${radio('kind','exam',sessionLabels.exam,'提出するまで正誤は表示されません。経過時間を見ながら、本番のように解けます。',pref.kind==='exam')}</div></fieldset>
-   <fieldset><legend>出題順</legend><div class="setting-grid">
-   ${radio('order','original',orderLabels.original,'問題冊子と同じ順番で解きます。',pref.order==='original')}
-   ${radio('order','random',orderLabels.random,'選んだ範囲の問題を並べ替えます。',pref.order==='random')}</div></fieldset>
-   <p class="session-status" aria-live="polite"></p><button class="solid" type="submit"></button>
-  </form>`;
- const form=main.querySelector('form');
- function update(){
-  const {kind,order}=form.elements;
-  const d=state.drafts[draftId(scope,kind.value,order.value)];
-  form.querySelector('.session-status').textContent=d?`保存済みの続き：${d.sequence.indexOf(d.at)+1}問目 ／ 全${d.sequence.length}問`:'';
-  form.querySelector('button').textContent=d?'続きから解く':kind.value==='practice'?'練習を始める':'試験を始める';
- }
- form.onchange=update;
- form.onsubmit=e=>{e.preventDefault();openSession(scope,form.elements.kind.value,form.elements.order.value);};
- update();
-}
+// 画面を離れるときの後始末（音声・録音・時計）。
+let leaving=[];
+function whenLeaving(f){leaving.push(f);}
+function leave(){const list=leaving;leaving=[];list.forEach(f=>f());ExamPlayer.stop();ExamLookup.close();}
 
-function stats(r){return (r.sequence||ids(r.mode)).filter(n=>isCorrect(r,n)).length;}
-function launch(mode){return '#practice/'+mode;}
-function startText(mode){return mode==='all'?'全'+total+'問を解く':'問題を解く';}
-function minutesOf(scope){
- if(scope==='all')return layout.totalMinutes;
- const s=layout.scopes.find(x=>x[0]===scope);
- return s?s[2]:0;
+const sections=()=>[...new Set(paper.parts.map(p=>p.section))];
+const partsOf=section=>paper.parts.filter(p=>p.section===section);
+const numbersOf=part=>part.sets.flatMap(s=>s.questions.map(q=>q.n));
+const partNumber=part=>partsOf(part.section).indexOf(part)+1;
+const span=ns=>ns.length===1?'問'+ns[0]:'問'+ns[0]+'〜'+ns[ns.length-1];
+const day=t=>{const d=new Date(t);return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');};
+function scopeName(scope){
+ if(scope==='all')return '全部';
+ if(scope==='review')return '要復習の問題';
+ if(sectionNames[scope])return sectionNames[scope];
+ const part=paper.parts.find(p=>p.id===scope);
+ return part?sectionNames[part.section]+' 第'+partNumber(part)+'部分':'';
 }
-function moduleCard(scope){
- const range=ranges[scope];
- return `<a class="module ${scopeStyles[scope]}" href="${launch(scope)}"><div class="module-top"><span class="module-icon">${icon(scopeIcons[scope])}</span><span class="module-en">第${range[0]}〜${range[1]}問</span></div><h3>${modes[scope]}</h3><p>${scopeDescriptions[scope]}</p><div class="module-bottom"><span>${ids(scope).length}問 <b>·</b> 約${minutesOf(scope)}分</span><span class="module-link">${startText(scope)}</span></div></a>`;
-}
-function paperSelector(view){
- const written=paperCodes.filter(c=>!paperCatalog[c].oral), oral=paperCodes.filter(c=>paperCatalog[c].oral);
- const links=codes=>codes.map(code=>`<a href="?paper=${code}#${view}" ${code===paperId?'aria-current="page"':''}>${paperCatalog[code].name}</a>`).join('');
- return `<nav class="paper-selector multi" aria-label="サンプル問題を選ぶ"><details class="paper-menu"><summary>サンプル問題を選ぶ <span>HSK 3.0 · ${paperInfo.name}</span></summary>
-  <details ${paperInfo.oral?'':'open'}><summary>筆記試験（1〜6級・7〜9級）</summary><div>${links(written)}</div></details>
-  <details ${paperInfo.oral?'open':''}><summary>口語試験（3〜6級）</summary><div>${links(oral)}</div></details></details></nav>`;
-}
-function structureTable(){
- let start=1;
- const rows=layout.parts.map((p,i)=>{
-  const from=start;start=p[0]+1;
-  const scope=scopeOf(from);
-  return `<tr><td>第${from}${p[0]>from?'〜'+p[0]:''}問<small>${modes[scope]}</small></td><td><strong>${esc(p[1])}</strong><small>${esc(p[3])}</small></td></tr>`;
- }).join('');
- return `<details class="guide structure"><summary>試験の構成（${layout.parts.length}部分・全${total}問）</summary><div class="table-wrap"><table><thead><tr><th>問題</th><th>内容</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
-}
-function homeHeading(){
- const cards=singleScope?'':`<section class="modules"><div class="section-heading"><h2>分野別に練習する</h2></div><div class="module-grid">${scopeList.map(moduleCard).join('')}</div></section>`;
- const full=paperInfo.media.main?`<div class="paper-link">${icon('headphones')}<div><strong>${paperInfo.oral?'口語試験の音声（通し）':'リスニングの音声（通し）'}</strong><small>本番と同じ流れで最初から最後まで再生できます。</small></div><a href="${samplePath(paperInfo.media.main)}" target="_blank" rel="noopener">音声を開く</a></div>`:'';
- const answerLink=paperInfo.answers?`<div class="paper-link">${icon('paper')}<div><strong>解答（原本）</strong><small>${paperInfo.name} · PDF</small></div><a href="${samplePath(paperInfo.answers)}" target="_blank" rel="noopener">PDFを開く</a></div>`:'';
- return `<div class="crumb">問題演習 <em>/</em> HSK 3.0 ${paperInfo.name}</div>${paperSelector('home')}
- <article class="hero"><div class="hero-art" role="presentation"></div><div class="hero-copy"><div class="hero-meta"><span class="level"><i></i> HSK 3.0</span><span class="mono">サンプル問題</span></div><h1>HSK 3.0<br>${paperInfo.name}${paperInfo.oral?'':' 演習'}</h1><div class="facts"><span>${icon('paper')}全${total}問</span><span>${icon('clock')}試験時間 約${layout.totalMinutes}分</span></div><a class="solid" href="${launch(singleScope?scopeList[0]:'all')}">${icon('play')}${startText(singleScope?scopeList[0]:'all')}</a></div></article>
- ${cards}
- ${structureTable()}
- <details class="guide"><summary>演習の進め方</summary><p>練習モードでは解答後に日本語の解説を読み、正解してから次に進みます。試験モードでは提出後に全問を復習できます。進捗はこの端末にサンプル問題ごとに保存されます。${book.sourceNote?'<br>'+esc(book.sourceNote):''}</p></details>
- <div class="links">
- <div class="paper-link">${icon('paper')}<div><strong>中国語の問題冊子（原本）</strong><small>${paperInfo.name} · PDF · 全${book.pages}ページ</small></div><a href="${samplePath(paperInfo.pdf)}" target="_blank" rel="noopener">PDFを開く</a></div>
- ${answerLink}${full}</div>`;
-}
-function home(){main.innerHTML=homeHeading();}
-
-const tfLabels={'√':'一致する','×':'一致しない','〇':'言及なし'};
-function options(n){
- const type=partType(n);
- if(isWritten(n))return [];
- return [...type].map(v=>({v,body:tfLabels[v]?`<span>${tfLabels[v]}</span>`:''}));
-}
-
-function note(n){return (book.notes&&book.notes[n-1])||null;}
-function explanationFor(n){
- const parts=note(n), source=(book.sources&&book.sources[n])||'';
- const manual=isManual(n);
- const reason=parts?`<p>${esc(parts[1])}</p>${parts[2]?`<p>${esc(parts[2])}</p>`:''}`:`<p>${manual?'参考答案（ある場合）と照らし合わせて確認しましょう。':'正解の選択肢を問題冊子で確認しましょう。'}</p>`;
- const sourceTitle=scopeOf(n)==='listen'||partType(n)==='speak'?'音声の原文':'問題文';
- return `<div class="answer-reason"><strong>${manual?'解答のポイント':'正解の理由'}</strong>${reason}</div>
- <div class="source-note">${source?`<h4>${sourceTitle}</h4><p lang="zh-CN">${esc(source)}</p>${book.sourceNote&&sourceTitle==='音声の原文'?`<small class="source-caution">${esc(book.sourceNote)}</small>`:''}`:''}${parts&&parts[0]?`<h4>日本語での意味・要点</h4><p>${esc(parts[0])}</p>`:''}</div>`;
-}
-function answerText(n){
- const correct=key[n-1];
- if(tfLabels[correct])return correct+'（'+tfLabels[correct]+'）';
- return correct||'';
-}
-function resultExplanations(record,seq,firstOpen){
- const items=seq.map((n,index)=>{
-  const answer=record.answers[n],status=isManual(n)?(answer||(record.checked&&record.checked[n])?'自己確認':'未解答'):!answer?'未解答':isCorrect(record,n)?'正解':'不正解';
-  return `<details class="question-detail" data-original="${n}" ${n===firstOpen?'open':''}><summary>${index+1}問目（原題 第${n}問）・${status}</summary>
-  <div class="detail-body"><p>${record.kind==='practice'&&!isManual(n)?'初回の解答':'あなたの解答'}：${esc(answer||'未解答')}　${isManual(n)?'解答例':'正解'}：${esc(answerText(n)||'解説を参照')}</p>
-  ${explanationFor(n)}
-  <a class="textlink" href="#review/${record.id}/${n}">${isWritten(n)?'問題と記述を見直す':'問題と選択肢を見直す'}</a></div></details>`;
+function ask(title,text,yes){
+ return new Promise(resolve=>{
+  dialog.querySelector('h2').textContent=title;
+  dialog.querySelector('p').textContent=text;
+  dialog.querySelector('#accept').textContent=yes;
+  dialog.onclose=()=>resolve(dialog.returnValue==='yes');
+  dialog.returnValue='';
+  dialog.showModal();
  });
- return `<section class="card all-explanations"><h2>全${seq.length}問の解説</h2>${items.join('')}</section>`;
 }
 
-// 問題冊子の画像
-function contentPages(){
- const blank=new Set(book.blankPages||[]);
- return Array.from({length:book.pages-1},(_,j)=>j+2).filter(i=>!blank.has(i));
-}
-function originalPanel(n){
- const pages=book.questionPages[n-1],first=pages[0];
- const pageOptions=contentPages().map(i=>`<option value="${i}" ${i===first?'selected':''}>${i}ページ</option>`).join('');
- return `<section class="original"><div class="original-tools"><strong>原題 第${n}問</strong><label>冊子 <select aria-label="問題冊子の表示ページ">${pageOptions}</select></label></div>
- <div class="original-actions"><button type="button" class="page-zoom" aria-pressed="false">拡大する</button>${book.marks[n]?'<button type="button" class="page-locate">この問題の位置へ</button>':''}</div>
- <div class="page-images" tabindex="0" aria-label="問題冊子。スクロールして読めます">${pages.map(i=>pagePicture(i,n)).join('')}</div></section>`;
-}
-function pagePicture(i,n){
- const path=assetDir+'pages/'+i+'.webp';
- const mark=book.marks[n]&&book.marks[n][0]===i&&book.marks[n];
- const pointer=mark?`<span class="printed-marker" aria-hidden="true" style="left:${mark[1]}%;top:${mark[2]}%"></span>`:'';
- return `<a class="printed-page" href="${path}" target="_blank" rel="noopener"><img src="${path}" alt="HSK 3.0 ${paperInfo.name} 問題冊子 ${i}ページ。原寸で開く">${pointer}</a>`;
-}
-function audioRange(n){
- const a=book.audio&&book.audio[n];
- if(!a)return null;
- return {start:a[0],end:a[1],src:samplePath(paperInfo.media[a[2]||'main'])};
-}
-function audioPanel(n){
- const a=audioRange(n);
- if(!a)return '';
- const related=Object.entries(book.audio).filter(([,v])=>v[0]===a.start&&v[1]===a.end).map(([k])=>Number(k));
- const title=related.length>1?`第${related[0]}〜${related[related.length-1]}問の共通音声`:`第${n}問の音声`;
- return `<div class="player"><span>${icon('headphones')}${title}</span><audio aria-label="${title}" controls preload="metadata" src="${a.src}#t=${a.start},${a.end}"></audio><button class="replay" type="button">この音声を最初から聞く</button><a class="audio-file" href="${a.src}#t=${a.start},${a.end}" target="_blank" rel="noopener">音声ファイルを開く</a></div>`;
-}
-function wireOriginal(n){
- const selector=main.querySelector('.original select');
- const viewer=main.querySelector('.page-images'),zoom=main.querySelector('.page-zoom'),locate=main.querySelector('.page-locate');
- function locateQuestion(){
-  const marker=viewer.querySelector('.printed-marker');
-  if(!marker)return;
-  const frame=viewer.getBoundingClientRect(),point=marker.getBoundingClientRect();
-  viewer.scrollTop+=point.top-frame.top-20;
-  viewer.scrollLeft+=point.left-frame.left-viewer.clientWidth*.12;
- }
- selector.onchange=()=>{
-  viewer.innerHTML=pagePicture(Number(selector.value),n);viewer.scrollTop=0;viewer.scrollLeft=0;
-  if(locate)locate.disabled=!viewer.querySelector('.printed-marker');
- };
- zoom.onclick=()=>{
-  const enlarged=viewer.classList.toggle('enlarged');
-  zoom.textContent=enlarged?'元の大きさに戻す':'拡大する';
-  zoom.setAttribute('aria-pressed',String(enlarged));
-  if(enlarged)locateQuestion();
- };
- if(locate)locate.onclick=locateQuestion;
- // スマートフォンでは冊子の字が小さいので、最初から拡大して問題の位置を表示します。
- if(window.innerWidth<640&&viewer.querySelector('.printed-marker')){
-  const img0=viewer.querySelector('img');
-  const open=()=>{if(!viewer.classList.contains('enlarged'))zoom.click();};
-  if(img0&&img0.complete)open();else if(img0)img0.addEventListener('load',open,{once:true});
- }
- const img=viewer.querySelector('img');
- // 問題の位置が見える範囲に入るまでだけ下へずらし、上にある選択肢の一覧はなるべく残します。
- const settle=()=>{
-  const marker=viewer.querySelector('.printed-marker');
-  if(!marker||viewer.scrollHeight<=viewer.clientHeight)return;
-  const y=marker.getBoundingClientRect().top-viewer.getBoundingClientRect().top+viewer.scrollTop;
-  if(y>viewer.clientHeight-70)viewer.scrollTop=y-viewer.clientHeight*.6;
- };
- if(img&&img.complete)settle();else if(img)img.addEventListener('load',settle,{once:true});
- const audio=main.querySelector('.player audio');
- const a=audioRange(n);
- if(!audio||!a)return;
- const {start,end}=a;
- const seekStart=()=>{if(Number.isFinite(audio.duration))audio.currentTime=start;};
- if(audio.readyState>=1)seekStart();else audio.addEventListener('loadedmetadata',seekStart,{once:true});
- audio.addEventListener('seeked',()=>{if(audio.currentTime<start-.3||audio.currentTime>end+.3)seekStart();});
- audio.addEventListener('play',()=>{stopFull();if(audio.currentTime<start-.3||audio.currentTime>=end-.1)audio.currentTime=start;});
- audio.addEventListener('timeupdate',()=>{if(!audio.paused&&audio.currentTime>=end)audio.pause();});
- main.querySelector('.replay').onclick=()=>{audio.currentTime=start;audio.play().catch(()=>{});};
+// ピンインの表示。1・2級は問題冊子にも付いているので、はじめから表示します。
+const pinyinDefault=()=>paperInfo.level<=2;
+const pinyinOn=()=>state.pinyin===null?pinyinDefault():state.pinyin;
+function applyPinyin(on){document.body.classList.toggle('no-pinyin',!on);}
+function setPinyin(on){state.pinyin=on;saveState();applyPinyin(on);}
+function pinyinSwitch(){
+ const word=h('span',{});
+ const b=h('button',{type:'button',class:'switch',onclick:()=>{setPinyin(!pinyinOn());draw();}},'ピンイン',word);
+ const draw=()=>{b.setAttribute('aria-pressed',String(pinyinOn()));word.textContent=pinyinOn()?'あり':'なし';};
+ draw();
+ return b;
 }
 
-// 通し音声（試験モードのリスニング）：画面の切り替えで止まらないよう main の外に置きます。
-let fullBar=null,followSession=null;
-function stopFull(){if(fullBar){const au=fullBar.querySelector('audio');if(!au.paused)au.pause();}}
-function ensureFullBar(){
- if(fullBar)return fullBar;
- fullBar=document.createElement('div');
- fullBar.className='full-bar';
- fullBar.hidden=true;
- fullBar.innerHTML=`<div class="full-inner"><strong>${icon('headphones')}通し音声（本番形式）</strong><audio controls preload="none" src="${samplePath(paperInfo.media.main)}" aria-label="リスニングの通し音声"></audio><label class="follow"><input type="checkbox" checked> 音声に合わせて問題を切り替える</label><button type="button" class="ghost close-full">閉じる</button></div>`;
- document.body.appendChild(fullBar);
- const au=fullBar.querySelector('audio');
- fullBar.querySelector('.close-full').onclick=()=>{au.pause();fullBar.hidden=true;document.body.classList.remove('has-full-bar');};
- au.addEventListener('play',()=>{main.querySelectorAll('.player audio').forEach(x=>x.pause());});
- au.addEventListener('timeupdate',()=>{
-  if(!followSession||!fullBar.querySelector('.follow input').checked)return;
-  const d=followSession,t=au.currentTime;
-  if(!location.hash.startsWith('#run/'))return;
-  const hit=d.sequence.find(m=>{const r=book.audio&&book.audio[m];return r&&!r[2]&&t>=r[0]-1&&t<=r[1]+8;});
-  if(hit&&hit!==d.at){d.at=hit;save();quiz(d);}
- });
- return fullBar;
+/* ---------- 一覧 ---------- */
+function progressOf(id){
+ const s=id===paperId?state:readStore(stateKey(id)),r=s&&s.record||{};
+ return Object.keys(r).length;
 }
-function fullAudioButton(d){
- if(d.kind!=='exam'||d.order!=='original'||!d.sequence.some(n=>scopeOf(n)==='listen'))return '';
- return `<button type="button" class="ghost wide" id="open-full">${icon('headphones')}通し音声で解く（本番形式）</button>`;
+function paperCard(id){
+ const p=paperCatalog[id],done=progressOf(id),minutes=Object.values(p.minutes).reduce((a,b)=>a+b,0);
+ return h('a',{class:'paper-card',href:'?paper='+id+'#home'},
+  h('strong',{},p.name),
+  h('span',{class:'facts'},p.count+'問　約'+minutes+'分'),
+  h('span',{class:'sections'},Object.keys(p.minutes).map(s=>sectionNames[s]).join('・')),
+  h('progress',{max:p.count,value:done,'aria-label':'解いた問題'}),
+  h('span',{class:'facts'},done?done+' / '+p.count+'問を解きました':'まだ解いていません'));
+}
+function catalogPage(){
+ document.title='HSK 3.0 サンプル問題演習';
+ const ids=Object.keys(paperCatalog);
+ main.replaceChildren(
+  h('section',{class:'intro'},h('h1',{},'級を選んでください'),
+   h('p',{},'新版 HSK（HSK 3.0）の公式サンプル問題を、日本語の解説を読みながら1問ずつ練習できます。時間を計って、本番のように解くこともできます。')),
+  h('section',{},h('h2',{},'筆記試験'),h('div',{class:'paper-grid'},ids.filter(i=>i[0]==='S').map(paperCard))),
+  h('section',{},h('h2',{},'口頭試験'),h('div',{class:'paper-grid'},ids.filter(i=>i[0]==='K').map(paperCard))),
+  aboutBox());
+}
+function aboutBox(){
+ return h('details',{class:'fold about'},h('summary',{},'この教材について'),
+  h('p',{},'問題文・選択肢・写真・音声・解答は、公式サンプル問題の問題冊子、録音、解答 PDF によります。音声の文字起こし、日本語訳、解説、作文や会話の解答例、3級以上と音声の文のピンインは、このサイトで作ったもので、公式のものではありません。'),
+  h('p',{},'解答の記録は、この端末のブラウザーの中だけに保存されます。録音した声は保存も送信もしません。'));
 }
 
-function speakTools(n,reviewing){
- if(reviewing||!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return '';
- return `<div class="recorder"><button type="button" class="ghost" id="record">${icon('mic')}録音する</button><span class="rec-status" aria-live="polite"></span><audio class="rec-audio" controls hidden></audio><small>録音はこの画面を離れると消えます（保存されません）。</small></div>`;
+/* ---------- 級のページ ---------- */
+function levelTabs(){
+ const link=id=>h('a',{href:'?paper='+id+'#home','aria-current':id===paperId?'page':undefined},paperCatalog[id].name.replace(' 口頭試験',''));
+ const ids=Object.keys(paperCatalog);
+ return h('nav',{class:'level-tabs','aria-label':'級を選ぶ'},
+  h('span',{},'筆記'),ids.filter(i=>i[0]==='S').map(link),h('span',{},'口頭'),ids.filter(i=>i[0]==='K').map(link));
 }
-let recorder=null;
-function wireRecorder(){
- const btn=main.querySelector('#record');
- if(!btn)return;
- const status=main.querySelector('.rec-status'),player=main.querySelector('.rec-audio');
- btn.onclick=async()=>{
-  if(recorder&&recorder.state==='recording'){recorder.stop();return;}
-  try{
-   const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-   const chunks=[];
-   recorder=new MediaRecorder(stream);
-   recorder.ondataavailable=e=>chunks.push(e.data);
-   recorder.onstop=()=>{
-    stream.getTracks().forEach(t=>t.stop());
-    player.src=URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType||'audio/webm'}));
-    player.hidden=false;status.textContent='録音を聞き返せます。';btn.innerHTML=icon('mic')+'もう一度録音する';
-   };
-   recorder.start();status.textContent='録音中…';btn.textContent='録音を止める';
-  }catch{status.textContent='マイクを使えませんでした。ブラウザーの設定を確認してください。';}
+function tally(ns){
+ let done=0,right=0;
+ for(const n of ns){const r=state.record[n];if(r){done++;if(r.ok)right++;}}
+ return {done,right};
+}
+function homePage(){
+ const all=[...questionOf.keys()],t=tally(all),wrong=all.filter(n=>state.record[n]&&!state.record[n].ok);
+ const minutes=paperInfo.minutes;
+ // 続きから：途中の練習があればそこ、なければ最初の未解答の部分。
+ const open=Object.values(state.drafts).filter(d=>d.t).sort((a,b)=>b.t-a.t)[0];
+ const next=open&&open.scope!=='review'?open.scope:(paper.parts.find(p=>numbersOf(p).some(n=>!state.record[n]))||paper.parts[0]).id;
+ const partRow=p=>{
+  const ns=numbersOf(p),x=tally(ns);
+  return h('li',{},h('a',{href:'#practice/'+p.id},
+   h('span',{class:'part-no'},'第'+partNumber(p)+'部分'),
+   h('span',{class:'part-title'},h('strong',{},p.title),h('small',{},span(ns))),
+   h('span',{class:'part-progress'},h('progress',{max:ns.length,value:x.done,'aria-label':'解いた問題'}),h('small',{},x.done?x.done+' / '+ns.length+'問（1回目で正解 '+x.right+'）':ns.length+'問')),
+   icon('next')));
  };
+ const file=(title,rel,kind)=>rel?h('li',{},h('a',{href:samplePath(rel),target:'_blank',rel:'noopener'},icon(kind==='MP3'?'sound':'file'),h('span',{},title),h('small',{},kind))):null;
+ main.replaceChildren(...[
+  levelTabs(),
+  h('section',{class:'hero card'},
+   h('div',{class:'hero-copy'},h('h1',{},'HSK 3.0　'+paperInfo.name),
+    h('p',{class:'facts'},'全'+paperInfo.count+'問　',Object.entries(minutes).map(([s,m])=>sectionNames[s]+' '+m+'分').join('・')),
+    h('progress',{max:all.length,value:t.done,'aria-label':'解いた問題'}),
+    h('p',{class:'facts'},t.done?t.done+' / '+all.length+'問を解き、'+t.right+'問が1回目で正解でした。':'まだ解いていません。下の部分ごとに、少しずつ進められます。')),
+   h('div',{class:'hero-actions'},
+    h('a',{class:'solid big',href:'#practice/'+next},icon('play'),(open||t.done?'続きから練習する':'練習を始める')+'（'+scopeName(next)+'）'),
+    h('a',{class:'ghost',href:'#exam'},icon('clock'),state.exam?'模擬試験の続き':'模擬試験を受ける'),
+    wrong.length?h('a',{class:'ghost',href:'#practice/review'},icon('redo'),'要復習の '+wrong.length+'問を解く'):null)),
+  ...sections().map(s=>h('section',{class:'part-list'},h('div',{class:'section-head'},h('h2',{},sectionNames[s]),h('a',{class:'textlink',href:'#practice/'+s},'まとめて練習する')),h('ul',{},partsOf(s).map(partRow)))),
+  h('section',{class:'card'},h('h2',{},'練習の設定'),
+   h('fieldset',{class:'choices'},h('legend',{},'出題順'),[['original','問題冊子の順'],['random','部分の中でランダム']].map(([v,t])=>h('label',{},h('input',{type:'radio',name:'order',value:v,checked:(prefs.order||'original')===v,onchange:()=>{
+     prefs.order=v;savePrefs();
+     // まだ何も答えていない練習は、新しい順番で作り直します。
+     for(const [k,d] of Object.entries(state.drafts))if(!Object.keys(d.ans).length)delete state.drafts[k];
+     saveState();
+    }}),t))),
+   h('p',{class:'small-note'},'途中まで解いた部分は、今の順番のまま続きます。'),
+   h('label',{class:'tick'},h('input',{type:'checkbox',checked:Boolean(prefs.auto),onchange:e=>{prefs.auto=e.target.checked;savePrefs();}}),'次の問題へ進んだら、音声を自動で再生する'),
+   h('label',{class:'tick'},h('input',{type:'checkbox',checked:pinyinOn(),onchange:e=>setPinyin(e.target.checked)}),'中国語の文にピンインを付ける'),
+   h('p',{class:'small-note keys'},'キーボードでは、A〜F か 1〜6 で選び、Enter で次へ進めます。')),
+  h('section',{class:'card'},h('h2',{},'公式の資料'),h('ul',{class:'files'},
+   file('問題冊子',paperInfo.pdf,'PDF'),file('解答',paperInfo.answers,'PDF'),
+   file(paperInfo.media.oral?'リスニングの録音（通し）':'録音（通し）',paperInfo.media.main,'MP3'),file('口頭試験の録音（通し）',paperInfo.media.oral,'MP3'))),
+  historyBox(),aboutBox()].filter(Boolean));
 }
-function writingPanel(d,n,reviewing){
- const raw=(d.written||{})[n]||d.answers[n]||'';
- const type=partType(n);
- const label=type==='character'?'空欄に入る漢字（1字）':type==='fill'?'中国語で短く答える':type==='speak'?'話した内容のメモ（任意）':'中国語で解答';
- const rows=type==='essay'?(n===total||/作文|短文|翻訳|図表/.test(partOf(n)[1])?8:3):type==='speak'?3:2;
- const counter=type==='essay'?'<small class="char-count" aria-live="polite"></small>':'';
- const checkLabel=type==='speak'?'話し終えた（解答例・解説を見る）':'解答を確認する';
- return `<div class="writing"><label>${label}<textarea id="written" lang="zh-CN" rows="${rows}" ${reviewing?'readonly':''}>${esc(raw)}</textarea></label>${counter}
- ${type==='speak'?speakTools(n,reviewing):''}
- ${!reviewing&&d.kind==='practice'?`<button class="ghost" id="check-written" type="button">${checkLabel}</button>`:''}</div>`;
-}
-function timerBox(d){
- if(d.kind!=='exam')return '';
- const goal=minutesOf(d.mode);
- return `<p class="timer" aria-live="off">${icon('clock')}経過 <b class="elapsed">0:00</b>${goal?`<small>（目安 ${goal}分）</small>`:''}</p>`;
-}
-let ticker=null;
-function startTicker(d){
- clearInterval(ticker);
- if(d.kind!=='exam')return;
- const out=main.querySelector('.elapsed');
- const show=()=>{const s=d.elapsed||0;out.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
- show();
- ticker=setInterval(()=>{
-  if(!document.body.contains(out)){clearInterval(ticker);return;}
-  if(document.hidden)return;
-  d.elapsed=(d.elapsed||0)+1;show();
-  if(d.elapsed%5===0)save();
- },1000);
-}
-
-function quiz(d,reviewing=false){
- const scope=d.mode,seq=d.sequence||ids(scope);
- const guided=!reviewing&&d.kind==='practice';
- const target=Number(location.hash.split('/')[2]);
- const n=reviewing?(seq.includes(target)?target:seq[0]):d.at;
- const pos=seq.indexOf(n),s=section(n),group=sections[s],opts=options(n),correct=key[n-1];
- const label=reviewing?'解答・解説':sessionLabels[d.kind];
- const audio=audioPanel(n);
- const writing=isWritten(n),manual=isManual(n),type=partType(n);
- function unlocked(){
-  if(!guided)return seq.length;
-  const first=seq.findIndex(i=>!isSolved(d,i));
-  return first===-1?seq.length:first;
- }
- const submitText=guided?'練習を終了する':'採点する';
- const submitButton=`<button class="solid" data-submit>${submitText}</button>`;
- const buttons=opts.map(o=>`<button type="button" class="option ${o.body?'labeled':''}" data-pick="${esc(o.v)}" aria-pressed="false"><span class="letter">${esc(o.v)}</span>${o.body}</button>`).join('');
- const numbers=seq.map((id,j)=>`<button data-go="${id}" class="num ${pos===j?'current':''}">${j+1}</button>`).join('');
- const reason=explanationFor(n);
- const review=reviewing?`<aside class="explain"><h3>${manual?'記述・口頭の振り返り':!d.answers[n]?'未解答':isCorrect(d,n)?'正解です':'不正解です'}</h3>
-   <p>${d.kind==='practice'&&!manual?'初回の解答':'あなたの解答'}：${esc(d.answers[n]||'未解答')}　${manual?'解答例':'正解'}：${esc(answerText(n)||'解説を参照')}</p>
-   ${reason}</aside>`:'';
- const exitLink=reviewing?'#result/'+d.id:launch(scope);
- const last=pos===seq.length-1;
- const forward=last?(reviewing?`<a class="solid" href="${exitLink}">結果を見る</a>`:submitButton):`<button class="solid" data-go="${seq[pos+1]}">次の問題</button>`;
- const optionClass=opts.length>4?'options grid-letters':opts.some(o=>o.body)?'options':'options grid-letters';
- main.innerHTML=`<div class="crumb"><a href="#home">問題演習</a><em>/</em>${modes[scope]}<em>/</em>${label}</div>
- <div class="quiz-head"><div><small class="micro">HSK 3.0 · ${paperInfo.name} · ${orderLabels[d.order||'original']}</small><h1>${label}</h1></div>
- <a class="textlink" href="${exitLink}">${reviewing?'結果に戻る':(storageOK?'保存して設定に戻る':'設定に戻る')}</a></div>
- <div class="quiz-grid"><article class="card question"><div class="qhead"><span>${modes[scopeOf(n)]}（原題 第${n}問）</span><b>${pos+1} / ${seq.length}</b></div>
- <h2>${esc(group[0])}</h2><p class="instruction">${esc(group[1])}</p>${audio}${originalPanel(n)}
- ${writing?writingPanel(d,n,reviewing):`<div class="${optionClass}">${buttons}</div>`}
- ${guided?'<div class="practice-feedback" role="status" aria-live="polite" aria-atomic="true"></div>':''}${review}
- <div class="step"><button class="ghost" data-go="${pos?seq[pos-1]:0}">前の問題</button>${forward}</div></article>
- <aside class="card sheet"><h2>${icon('layers')}問題一覧</h2>${reviewing?'':timerBox(d)}<p class="sheet-count"></p><progress aria-label="問題の進捗" max="${seq.length}"></progress><div class="numbers">${numbers}</div>
- ${reviewing?'<p>番号は出題順です。緑は正解、オレンジは不正解・未解答です。</p>':(guided?'<p>正解すると次の問題に進めます。作文・口頭の問題は、解答例を見て自己確認すると進めます。</p>':fullAudioButton(d)+'<button class="ghost wide" data-submit>採点する</button>')+'<small class="save-note"></small>'}</aside></div>`;
- wireOriginal(n);
- if(!reviewing)startTicker(d);
- function refresh(){
-  const selected=d.answers[n],limit=unlocked(),solved=isSolved(d,n);
-  const count=guided?limit:seq.filter(i=>d.answers[i]||(d.checked&&d.checked[i])).length;
-  main.querySelector('.sheet-count').textContent=`${guided?'クリア':'解答済み'} ${count} / ${seq.length}問`;
-  main.querySelector('progress').value=count;
-  main.querySelectorAll('[data-pick]').forEach(b=>{
-   const val=b.dataset.pick,reveal=reviewing||guided&&!!selected;
-   b.classList.toggle('selected',!reveal&&val===selected);
-   b.classList.toggle('wrong',reveal&&val===selected&&!solved);
-   b.classList.toggle('correct',reveal&&val===correct);
-   b.setAttribute('aria-pressed',val===selected?'true':'false');
-   b.disabled=reviewing||guided&&solved;
-  });
-  main.querySelectorAll('[data-go]').forEach(b=>{
-   const dest=Number(b.dataset.go),index=seq.indexOf(dest);
-   b.disabled=index<0||index>limit;
-   if(!b.classList.contains('num'))return;
-   const hit=reviewing?isCorrect(d,dest)||(isManual(dest)&&(d.answers[dest]||(d.checked&&d.checked[dest]))):isSolved(d,dest);
-   b.classList.toggle('done',!reviewing&&(guided?hit:!!(d.answers[dest]||(d.checked&&d.checked[dest]))));
-   b.classList.toggle('good',reviewing&&!!hit);b.classList.toggle('bad',reviewing&&!hit);
-   b.setAttribute('aria-label',`${index+1}問目、原題第${dest}問、${b.disabled?'未開放':reviewing?(isManual(dest)?(hit?'自己確認':'未解答'):hit?'正解':d.answers[dest]?'不正解':'未解答'):guided&&hit?'クリア':d.answers[dest]?'解答済み':'未解答'}`);
-  });
-  main.querySelectorAll('[data-submit]').forEach(b=>{b.disabled=guided&&limit<seq.length;});
-  if(!reviewing)main.querySelector('.save-note').textContent=storageOK?'進捗はこのブラウザーに自動保存されます。':'このページを閉じると進捗は消去されます。';
-  const counter=main.querySelector('.char-count'),field=main.querySelector('#written');
-  if(counter&&field)counter.textContent=`${normalizeAnswer(field.value).length}字`;
-  if(!guided)return;
-  const fb=main.querySelector('.practice-feedback');
-  const checked=Boolean(d.checked&&d.checked[n]);
-  fb.className='practice-feedback'+(selected||checked?(solved?' is-right':manual?' is-neutral':' is-wrong'):'');
-  if(writing){
-   const check=main.querySelector('#check-written');
-   field.readOnly=solved;check.disabled=solved||(type!=='speak'&&!field.value.trim());
-   if(manual){
-    if(!selected&&!checked){fb.textContent='';return;}
-    fb.innerHTML=`<strong>${type==='speak'?'解答例と比べてみましょう':'解答を照らし合わせましょう'}</strong>${selected?`<p>あなたの解答：${esc(selected)}</p>`:''}${correct?`<p>解答例：${esc(correct)}</p>`:''}${reason}`+
-     (solved?'<p class="feedback-next">確認しました。</p>':`<button class="ghost" type="button" id="mark-written">${type==='speak'?'話す練習ができた（自己確認）':'条件を満たした（自己確認）'}</button>`);
-    const mark=main.querySelector('#mark-written');
-    if(mark)mark.onclick=()=>{d.checked=d.checked||{};d.checked[n]=true;save();refresh();};
-    return;
-   }
-  }
-  if(!selected){fb.textContent='';return;}
-  if(solved){
-   const next=last?'練習を終了して結果を確認しましょう。':'次の問題に進めます。';
-   fb.innerHTML=`<strong>${matchesKey(n,selected)?'正解です。':'自己確認で正解にしました。'}</strong>${reason}<p class="feedback-next">${next}</p>`;
-  }else{
-   const option=opts.find(o=>o.v===correct)||{body:''};
-   const flex=isFlexible(n)?`<p class="feedback-next">参考答案と意味が同じなら、自己確認で正解にできます。</p><button class="ghost" type="button" id="accept-flex">意味が同じなので正解にする</button>`:'';
-   fb.innerHTML=`<strong>${isFlexible(n)?'参考答案':'正解'}は ${esc(answerText(n))} です。</strong>
-    <div class="feedback-answer">${writing?'':'<span class="letter">'+esc(correct)+'</span>'+option.body}</div>
-    ${reason}${flex}<p class="feedback-next">${writing?'記述欄に正しい解答を入力し、もう一度確認してください。':'正しい選択肢を選び直してください。'}</p>`;
-   const accept=main.querySelector('#accept-flex');
-   if(accept)accept.onclick=()=>{d.checked=d.checked||{};d.checked[n]=true;save();refresh();};
-  }
- }
- if(writing&&!reviewing){
-  const field=main.querySelector('#written');
-  const submit=()=>{
-   const v=field.value.trim();
-   if(!v)return;
-   d.answers[n]=v;
-   if(guided&&!d.first[n])d.first[n]=v;
-   save();refresh();
-  };
-  field.oninput=()=>{
-   d.written=d.written||{};d.written[n]=field.value;
-   if(guided){if(!isManual(n)){delete d.answers[n];if(d.checked)delete d.checked[n];}save();refresh();}
-   else{const v=field.value.trim();if(v)d.answers[n]=v;else delete d.answers[n];save();refresh();}
-  };
-  if(guided){
-   main.querySelector('#check-written').onclick=()=>{
-    if(type==='speak'){d.answers[n]=field.value.trim()||'（口頭で解答）';save();refresh();return;}
-    submit();
-   };
-  }else if(type==='speak'&&!d.answers[n]){
-   const mark=document.createElement('button');
-   mark.type='button';mark.className='ghost';mark.textContent='口頭で解答した';
-   mark.onclick=()=>{d.answers[n]=field.value.trim()||'（口頭で解答）';save();refresh();};
-   main.querySelector('.writing').appendChild(mark);
-  }
-  wireRecorder();
- }
- main.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{
-  if(reviewing||guided&&isSolved(d,n))return;
-  if(guided&&!d.first[n])d.first[n]=b.dataset.pick;
-  d.answers[n]=b.dataset.pick;save();refresh();
- });
- main.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
-  const go=Number(b.dataset.go),index=seq.indexOf(go);
-  if(index<0||index>unlocked())return;
-  if(reviewing){location.hash='review/'+d.id+'/'+go;return;}
-  d.at=go;save();quiz(d);window.scrollTo(0,0);main.focus({preventScroll:true});
- });
- const openFull=main.querySelector('#open-full');
- if(openFull)openFull.onclick=()=>{
-  const bar=ensureFullBar();followSession=d;bar.hidden=false;document.body.classList.add('has-full-bar');
-  const au=bar.querySelector('audio');
-  const first=book.audio&&book.audio[seq[0]];
-  if(au.paused&&au.currentTime===0&&first&&scopeOf(seq[0])==='listen'){au.preload='auto';}
-  au.play().catch(()=>{});
+function historyBox(){
+ if(!state.history.length)return null;
+ const row=e=>{
+  const s=score(e);
+  return h('li',{},h('a',{href:'#result/'+e.id},h('span',{},day(e.date)),h('strong',{},(e.kind==='exam'?'模擬試験':'練習')+'・'+scopeName(e.scope)),h('span',{},s.right+' / '+s.total+'問 正解'),icon('next')));
  };
- main.querySelectorAll('[data-submit]').forEach(b=>b.onclick=()=>{
-  if(guided&&unlocked()<seq.length)return;
-  function finish(){
-   const id=draftId(scope,d.kind,d.order);
-   if(state.drafts[id]!==d)return;
-   stopFull();followSession=null;
-   const record={id:Date.now().toString(),date:Date.now(),mode:scope,kind:d.kind,order:d.order,sequence:seq.slice(),elapsed:d.elapsed||0,checked:{...d.checked},written:{...d.written},answers:{...(guided?d.first:d.answers)}};
-   for(const i of seq){if((isManual(i)||isFlexible(i))&&d.answers[i])record.answers[i]=d.answers[i];}
-   if(guided)for(const i of seq){if(isFlexible(i)&&d.first[i]&&!matchesKey(i,d.first[i])&&!(d.checked&&d.checked[i]))record.answers[i]=d.first[i];}
-   state.history.unshift(record);delete state.drafts[id];save();location.hash='result/'+record.id;
-  }
-  if(guided){finish();return;}
-  const missing=seq.filter(i=>!d.answers[i]&&!(d.checked&&d.checked[i])).length;
-  ask('解答を提出しますか？',missing?`未解答の問題が${missing}問あります。このまま提出すると未解答として採点されます。`:`全${seq.length}問に解答しました。提出すると結果と解説を確認できます。`,finish);
- });
- refresh();
+ return h('section',{class:'card',id:'history'},h('h2',{},'学習の履歴'),h('ul',{class:'history'},state.history.slice(0,20).map(row)),
+  h('button',{type:'button',class:'textlink',onclick:async()=>{
+   if(await ask('記録を消しますか',paperInfo.name+'の履歴、進み具合、途中の解答をすべて消します。元には戻せません。','消す')){state=emptyState();saveState();route();}
+  }},'この級の記録をすべて消す'));
 }
 
-function ask(title,msg,action){
- if(typeof dialog.showModal!=='function'){
-  if(window.confirm(title+'\n'+msg))action();
+// 上の帯の高さを CSS に伝えます（文章の欄や、問題へ移動するときの位置に使います）。
+function fitBar(bar){
+ const watch=new ResizeObserver(()=>main.style.setProperty('--bar',bar.offsetHeight+'px'));
+ watch.observe(bar);
+}
+
+/* ---------- 練習 ---------- */
+// example は、部分の途中から例題が変わるときのその例題（3級の問46〜50）。
+function partHead(part,silent,example=part.example){
+ return h('section',{class:'part-head'},h('p',{class:'eyebrow'},sectionNames[part.section]+' 第'+partNumber(part)+'部分　'+span(numbersOf(part))),
+  h('h1',{},part.title),h('p',{class:'how'},part.how),part.zh?h('p',{class:'zh-how',lang:'zh-CN'},part.zh):null,
+  example?exampleView(example,silent):null);
+}
+function record(q,ok){state.record[q.n]={ok:ok?1:0,t:Date.now()};}
+
+function newDraft(scope){
+ const list=ExamCore.arrange(ExamCore.pick(allUnits,scope,state.record),scope==='review'?'original':prefs.order||'original');
+ return {scope,seq:list.map(u=>u.id),at:0,ans:{},t:Date.now()};
+}
+function practicePage(scope,target){
+ let d=state.drafts[scope];
+ const usable=d&&d.seq.length&&d.seq.every(id=>allUnits.some(u=>u.id===id));
+ if(!usable||scope==='review'&&d.seq.every(id=>allUnits.find(u=>u.id===id).qs.every(q=>(d.ans[q.n]||{}).ok)))d=state.drafts[scope]=newDraft(scope);
+ if(!d.seq.length){
+  delete state.drafts[scope];
+  main.replaceChildren(h('section',{class:'card'},h('h1',{},scope==='review'?'要復習の問題はありません':'問題がありません'),h('p',{},'間違えた問題はここに集まり、次に1回で正解すると外れます。'),h('a',{class:'solid',href:'#home'},'級のページに戻る')));
   return;
  }
- document.querySelector('#dialog-title').textContent=title;document.querySelector('#dialog-text').textContent=msg;document.querySelector('#cancel').onclick=()=>dialog.close();document.querySelector('#accept').onclick=()=>{dialog.close();action();};dialog.showModal();}
-function attemptLabel(r){return sessionLabels[r.kind]+'・'+orderLabels[r.order];}
-function scoreLabel(r){
- const seq=r.sequence||ids(r.mode),graded=seq.filter(n=>!isManual(n));
- return graded.length?stats(r)+' / '+graded.length:'自己確認 '+seq.filter(n=>r.answers[n]||(r.checked&&r.checked[n])).length+'問';
-}
-function formatTime(s){return Math.floor(s/60)+'分'+String(s%60).padStart(2,'0')+'秒';}
-function renderHistory(){
- const list=state.history.map(r=>'<a class="history-row" href="#result/'+r.id+'"><span><b>'+modes[r.mode]+'</b><small>'+attemptLabel(r)+' · '+new Date(r.date).toLocaleString('ja-JP',{hour12:false})+' · '+paperInfo.name+'</small></span><strong>'+scoreLabel(r)+'</strong></a>').join('');
- main.innerHTML='<div class="crumb"><a href="#home">問題演習</a><em>/</em>学習履歴</div><div class="quiz-head"><h1>学習履歴</h1></div>'+paperSelector('history')+'<section class="card history">'+(list||'<div class="empty">'+icon('history')+'<h2>学習履歴はまだありません</h2><p>演習を提出すると、ここから結果と各問の日本語解説を確認できます。</p><a class="solid" href="#home">問題を選ぶ</a></div>')+'</section>';
-}
-function result(r){
- const seq=r.sequence||ids(r.mode),graded=seq.filter(n=>!isManual(n)),written=seq.filter(isManual);
- const score=stats(r),incorrect=graded.filter(n=>r.answers[n]&&!isCorrect(r,n)).length;
- const answered=written.filter(n=>r.answers[n]||(r.checked&&r.checked[n])).length,blanks=graded.filter(n=>!r.answers[n]).length;
- const miss=graded.find(n=>!isCorrect(r,n));
- const scoreTitle=graded.length?(r.kind==='practice'?'初回で正解した問題':'正解数'):'自己確認した問題';
- const summary=[];
- if(graded.length)summary.push(r.kind==='practice'?`選び直し・書き直し ${graded.length-score}問`:`不正解 ${incorrect}問　未解答 ${blanks}問`);
- if(written.length)summary.push(`記述・口頭 ${answered} / ${written.length}問。解説と照らし合わせて自己確認しましょう。`);
- if(r.kind==='exam'&&r.elapsed)summary.push(`かかった時間 ${formatTime(r.elapsed)}（目安 ${minutesOf(r.mode)}分）`);
- const rows=sections.map((group,i)=>{
-  const items=seq.filter(n=>section(n)===i);
-  if(!items.length)return '';
-  const gradedItems=items.filter(n=>!isManual(n));
-  const outcome=gradedItems.length?gradedItems.filter(n=>isCorrect(r,n)).length+' / '+gradedItems.length:'自己確認';
-  return `<div class="result-row"><span>${esc(group[0])}</span><b>${outcome}</b></div>`;
- }).join('');
- main.innerHTML=`<div class="crumb"><a href="#history">学習履歴</a><em>/</em>今回の結果</div><div class="quiz-head"><div><small class="micro">HSK 3.0 · ${paperInfo.name} · ${modes[r.mode]} · ${attemptLabel(r)}</small><h1>演習結果</h1></div></div><div class="quiz-grid"><section class="card result"><span class="micro">${scoreTitle}</span><div class="score">${graded.length?score:answered} <small>/ ${graded.length||written.length}</small></div><p>${summary.join('<br>')}</p><div class="actions"><a class="solid" href="#review/${r.id}/${miss||seq[0]}">${miss?'間違えた問題・未解答から復習':'解答・解説を見る'}</a><a class="ghost" href="${launch(r.mode)}">もう一度解く</a></div></section><section class="card sheet"><h2>問題形式別の成績</h2>${rows}</section></div>${resultExplanations(r,seq,miss||seq[0])}`;
-}
-function route(){
- const [view='home',param,kind,order]=location.hash.slice(1).split('/');
- const r=state.history.find(h=>h.id===param);
- if(dialog.open)dialog.close();
- clearInterval(ticker);
- if(!view.startsWith('run')&&view!=='run'){stopFull();if(fullBar){fullBar.hidden=true;document.body.classList.remove('has-full-bar');}}
- if(view==='practice'&&Object.prototype.hasOwnProperty.call(modes,param)){setup(param);}
- else if(view==='run'&&validSettings(param,kind,order)){
-  const d=state.drafts[draftId(param,kind,order)];
-  if(d)quiz(d);else setup(param);
+ if(target){const i=d.seq.findIndex(id=>unitOf.get(target)===allUnits.find(u=>u.id===id));if(i>=0)d.at=i;}
+ const units=d.seq.map(id=>allUnits.find(u=>u.id===id));
+ const solved=u=>u.qs.every(q=>(d.ans[q.n]||{}).ok);
+ const total=units.reduce((a,u)=>a+u.qs.length,0);
+ let view=null,headPart=null;
+
+ const progress=h('progress',{max:total,'aria-label':'進み具合'}),counter=h('span',{class:'counter'});
+ const bar=h('div',{class:'bar'},h('a',{class:'bar-back',href:'#home'},icon('back'),paperInfo.name),h('strong',{},scopeName(scope)),counter,pinyinSwitch(),progress);
+ const head=h('div',{}),stage=h('div',{class:'stage'});
+ const prev=h('button',{type:'button',class:'ghost',onclick:()=>move(d.at-1)},icon('back'),'前へ');
+ const next=h('button',{type:'button',class:'solid',onclick:()=>forward()},'次へ',icon('next'));
+ const hint=h('span',{class:'hint-next','aria-live':'polite'});
+ const sheet=h('details',{class:'fold sheet'},h('summary',{},'問題の一覧'),h('div',{class:'numbers'}),
+  h('button',{type:'button',class:'textlink',onclick:async()=>{if(await ask('最初からやり直しますか','この範囲の途中の解答を消して、1問目から始めます。','やり直す')){state.drafts[scope]=newDraft(scope);saveState();route();}}},'最初からやり直す'));
+
+ const ctx={mode:'practice',get:n=>d.ans[n],set(n,a){
+  const before=d.ans[n]||{};
+  d.ans[n]=a;d.t=Date.now();
+  const missed=a.miss&&a.miss.length;
+  if(missed&&!(before.miss&&before.miss.length)||a.ok&&!before.ok||a.self!==before.self)record(questionOf.get(n).q,ExamCore.firstTry(a));
+  saveState();
+ },changed:()=>refresh()};
+
+ function refresh(){
+  const unit=units[d.at],ok=solved(unit),last=d.at===units.length-1,rest=units.findIndex(u=>!solved(u));
+  const done=units.reduce((a,u)=>a+u.qs.filter(q=>(d.ans[q.n]||{}).ok).length,0);
+  progress.value=done;counter.textContent=done+' / '+total+'問';
+  prev.disabled=d.at===0;next.disabled=!ok;
+  next.firstChild.textContent=!last?'次へ':rest<0||rest===d.at?'結果を見る':'残りの問題へ';
+  const manual=unit.qs.every(q=>['speak','free'].includes(ExamCore.kindOf(unit.set,q)));
+  hint.textContent=ok?'':manual?(unit.qs.some(q=>(d.ans[q.n]||{}).shown)?'「できた」か「もう少し」を選ぶと進めます':''):unit.qs.length>1?'全部の問いに正解すると進めます':'';
+  const limit=rest<0?units.length:rest;
+  sheet.querySelector('.numbers').replaceChildren(...units.map((u,i)=>h('button',{type:'button',class:(solved(u)?(u.qs.every(q=>ExamCore.firstTry(d.ans[q.n]))?'right':'wrong'):'')+(i===d.at?' current':''),disabled:i>limit&&!solved(u)&&i!==d.at,'aria-current':i===d.at?'true':undefined,onclick:()=>move(i)},u.qs.length>1?u.qs[0].n+'–'+u.qs[u.qs.length-1].n:String(u.id))));
  }
- else if(view==='result'&&r)result(r);
- else if(view==='review'&&r)quiz(r,true);
- else if(view==='history')renderHistory();
- else home();
- const past=['result','review','history'].includes(view);
- document.querySelector('#nav-home').classList.toggle('active',!past);document.querySelector('#nav-history').classList.toggle('active',past);
- window.scrollTo(0,0);
+ function show(autoplay){
+  leave();
+  const unit=units[d.at];
+  const example=headPart===unit.part&&head.querySelector('.example-fold'),open=Boolean(example&&example.open);
+  headPart=unit.part;head.replaceChildren(partHead(unit.part,false,unit.set.example));
+  if(open)head.querySelector('.example-fold').open=true;
+  view=unitView(unit,ctx);
+  stage.replaceChildren(view.root);
+  main.classList.toggle('wide',view.root.classList.contains('split'));
+  refresh();
+  if(autoplay&&prefs.auto){const q=unit.qs[0],clip=clipOf(unit.set.audio||q.audio,unit.set.track||q.track);if(clip)ExamPlayer.play(clip);}
+ }
+ function move(i){
+  const before=headPart;
+  d.at=i;d.t=Date.now();saveState();
+  show(true);
+  const top=stage.getBoundingClientRect().top+scrollY-bar.offsetHeight-12;
+  if(headPart!==before)scrollTo(0,0);
+  else if(scrollY>top)scrollTo(0,Math.max(0,top));
+  view.root.focus({preventScroll:true});
+ }
+ function forward(){
+  if(next.disabled)return;
+  const rest=units.findIndex(u=>!solved(u));
+  if(d.at<units.length-1)move(d.at+1);
+  else if(rest>=0)move(rest);
+  else finish();
+ }
+ function finish(){
+  const qs=units.flatMap(u=>u.qs.map(q=>q.n)).sort((a,b)=>a-b),ans={};
+  for(const n of qs){const a=d.ans[n];ans[n]={v:a.miss&&a.miss.length?a.miss[0]:a.v,self:a.self,spoke:a.shown};}
+  const e={id:'p'+Date.now(),kind:'practice',scope,date:Date.now(),qs,ans};
+  addHistory(e);delete state.drafts[scope];saveState();
+  location.hash='result/'+e.id;
+ }
+ fitBar(bar);
+ main.replaceChildren(bar,head,stage,h('nav',{class:'steps','aria-label':'問題の移動'},prev,hint,next),sheet);
+ show();
+ keyboard={views:()=>view.views,next:forward};
 }
-window.addEventListener('hashchange',()=>{route();main.focus({preventScroll:true});});
-route();
+function addHistory(e){state.history.unshift(e);state.history.length=Math.min(state.history.length,30);}
+
+/* ---------- 模擬試験 ---------- */
+// 録音に合わせて進む分野（リスニング・口頭）は経過時間、それ以外は残り時間を表示します。
+const timed=section=>!['listening','speaking'].includes(section);
+function examSetup(){
+ const ss=sections(),total=ss.reduce((a,s)=>a+paperInfo.minutes[s],0);
+ const start=list=>{state.exam={sections:list,s:0,p:0,ans:{},used:{},pos:0,t:Date.now()};saveState();examPage();};
+ main.replaceChildren(
+  h('div',{class:'bar'},h('a',{class:'bar-back',href:'#home'},icon('back'),paperInfo.name),h('strong',{},'模擬試験')),
+  h('section',{class:'card setup'},h('h1',{},'模擬試験'),
+   h('ul',{class:'plain'},h('li',{},'正誤と解説は、採点するまで出ません。'),ss.includes('listening')?h('li',{},'リスニングは、本番と同じ通しの音声を流しながら解きます。'):null,
+    ss.some(timed)?h('li',{},ss.filter(timed).map(s=>sectionNames[s]).join('・')+'は残り時間を表示します。時間を過ぎても解き続けられます。'):null,
+    h('li',{},'作文・翻訳・口頭の問題は、採点の後に解答例と比べて自分で確かめます。'),h('li',{},'途中で閉じても、続きから再開できます。')),
+   h('div',{class:'buttons'},h('button',{type:'button',class:'solid big',onclick:()=>start(ss)},'全部を通して受ける（約'+total+'分）')),
+   ss.length>1?h('div',{class:'one-section'},h('p',{},'1つの分野だけ受ける'),h('div',{class:'buttons'},ss.map(s=>h('button',{type:'button',class:'ghost',onclick:()=>start([s])},sectionNames[s]+'（'+paperInfo.minutes[s]+'分）')))):null));
+}
+function examPage(){
+ const d=state.exam;
+ if(!d){examSetup();return;}
+ leave();
+ applyPinyin(pinyinDefault());whenLeaving(()=>applyPinyin(pinyinOn()));
+ const section=d.sections[d.s],parts=partsOf(section),part=parts[d.p]||parts[0],all=parts.flatMap(numbersOf);
+ const answered=n=>{const a=d.ans[n];return Boolean(a&&(a.v||a.spoke));};
+ const limit=paperInfo.minutes[section]*60;
+
+ const timer=h('span',{class:'timer'}),counter=h('span',{class:'counter'});
+ const showTime=()=>{
+  const used=d.used[section]||0,left=limit-used,over=timed(section)&&left<0;
+  timer.classList.toggle('over',over);
+  timer.replaceChildren(icon('clock'),!timed(section)?'経過 '+clock(used):over?'時間超過 +'+clock(-left):'残り '+clock(left));
+ };
+ const tick=setInterval(()=>{
+  if(document.hidden&&!ExamPlayer.playing(full))return;
+  d.used[section]=(d.used[section]||0)+1;showTime();
+  if(d.used[section]%5===0)saveState();
+ },1000);
+ whenLeaving(()=>{clearInterval(tick);saveState();});
+
+ const tabs=h('div',{class:'exam-tabs',role:'navigation','aria-label':'部分の移動'});
+ const stage=h('div',{class:'stage exam-stage'});
+ let shownPart=null;
+ const ctx={mode:'exam',get:n=>d.ans[n],set(n,a){d.ans[n]=a;saveState();},changed:()=>refresh()};
+ function refresh(){
+  counter.textContent='解答 '+all.filter(answered).length+' / '+all.length;
+  tabs.replaceChildren(...(parts.length>1?parts.map(p=>{const ns=numbersOf(p),c=ns.filter(answered).length;return h('button',{type:'button',class:p===shownPart?'current':'','aria-current':p===shownPart?'true':undefined,onclick:()=>show(p)},'第'+partNumber(p)+'部分',h('small',{},c+'/'+ns.length));}):[]));
+ }
+ function show(p){
+  if(!full||!ExamPlayer.playing(full))ExamPlayer.stop();
+  document.dispatchEvent(new CustomEvent('exam:recording',{detail:null}));
+  shownPart=p;d.p=parts.indexOf(p);saveState();
+  const units=p.sets.map(set=>unitView({id:set.questions[0].n,part:p,set,qs:set.questions},ctx));
+  main.classList.toggle('wide',units.some(u=>u.root.classList.contains('split')));
+  const at=parts.indexOf(p),lastSection=d.s===d.sections.length-1;
+  stage.replaceChildren(partHead(p,section==='listening'),...units.map(u=>u.root),
+   h('nav',{class:'steps'},h('button',{type:'button',class:'ghost',disabled:at===0,onclick:()=>{show(parts[at-1]);scrollTo(0,0);}},icon('back'),'前の部分'),
+    at<parts.length-1?h('button',{type:'button',class:'solid',onclick:()=>{show(parts[at+1]);scrollTo(0,0);}},'次の部分',icon('next')):
+     h('button',{type:'button',class:'solid',onclick:closeSection},lastSection?'試験を終えて採点する':sectionNames[section]+'を終えて'+sectionNames[d.sections[d.s+1]]+'へ')));
+  refresh();
+ }
+ async function closeSection(){
+  const blank=all.filter(n=>!answered(n)),last=d.s===d.sections.length-1;
+  const text=(blank.length?'まだ答えていない問題が '+blank.length+'問 あります（'+blank.slice(0,8).map(n=>'問'+n).join('、')+(blank.length>8?' など':'')+'）。':'全部の問題に答えました。')+(last?'採点すると、解答は変えられません。':'次の分野へ進むと、'+sectionNames[section]+'には戻れません。');
+  if(!await ask(last?'採点しますか':'次の分野へ進みますか',text,last?'採点する':'進む'))return;
+  if(last)finishExam();else{d.s++;d.p=0;saveState();examPage();scrollTo(0,0);}
+ }
+ function finishExam(){
+  const qs=d.sections.flatMap(s=>partsOf(s).flatMap(numbersOf));
+  const e={id:'e'+Date.now(),kind:'exam',scope:d.sections.length===sections().length?'all':d.sections[0],date:Date.now(),qs,ans:d.ans,used:d.used};
+  for(const n of qs){const {set,q}=questionOf.get(n),r=ExamCore.outcome(set,q,d.ans[n]);if(r!=='check')record(q,r==='right');}
+  addHistory(e);state.exam=null;saveState();
+  location.hash='result/'+e.id;
+ }
+
+ // 通し音声。今流れている問題へ、問題が変わったときだけ移動します。
+ let full=null,audioBar=null;
+ if(section==='listening'){
+  full={src:samplePath(paperInfo.media.main),start:0,end:Infinity};
+  const rate=ExamPlayer.rate();
+  ExamPlayer.setRate(1);whenLeaving(()=>ExamPlayer.setRate(rate));
+  ExamPlayer.cue(full,d.pos||0);
+  const follow=h('input',{type:'checkbox',checked:prefs.follow!==false,onchange:e=>{prefs.follow=e.target.checked;savePrefs();}});
+  audioBar=h('div',{class:'exam-audio'},playerBar(full,'通しの音声',true),h('label',{class:'tick'},follow,'音声に合わせて問題を移動する'));
+  const line=ExamCore.timeline(paper);
+  let now=ExamCore.questionAt(line,d.pos||0);
+  whenLeaving(ExamPlayer.listen(s=>{
+   if(!s.playing||s.clip!==full)return;
+   d.pos=s.time;
+   const n=ExamCore.questionAt(line,s.time);
+   if(n===now)return;
+   now=n;
+   if(!n||!follow.checked)return;
+   const p=questionOf.get(n).part;
+   if(p!==shownPart)show(p);
+   stage.querySelectorAll('.q.now').forEach(x=>x.classList.remove('now'));
+   const q=stage.querySelector('#q'+n);
+   q.classList.add('now');
+   const r=q.getBoundingClientRect(),top=bar.getBoundingClientRect().bottom;
+   if(r.top<top||r.bottom>innerHeight)scrollBy({top:r.top-top-16,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  }));
+ }
+ const bar=h('div',{class:'bar exam-bar'},h('a',{class:'bar-back',href:'#home'},icon('back'),'中断'),h('strong',{},sectionNames[section]),timer,counter,tabs,audioBar);
+ fitBar(bar);
+ main.replaceChildren(bar,stage);
+ showTime();show(part);
+ keyboard=null;
+}
+
+/* ---------- 結果と見直し ---------- */
+function score(e){
+ const s={right:0,total:0,check:0,none:0};
+ for(const n of e.qs){
+  const {set,q}=questionOf.get(n)||{};
+  if(!q)continue;
+  const r=ExamCore.outcome(set,q,e.ans[n]);
+  s.total++;if(r==='right')s.right++;if(r==='check')s.check++;if(r==='none')s.none++;
+ }
+ return s;
+}
+const resultOf=(e,n)=>{const {set,q}=questionOf.get(n);return ExamCore.outcome(set,q,e.ans[n]);};
+function resultPage(id){
+ const e=state.history.find(x=>x.id===id);
+ if(!e){location.hash='home';return;}
+ const s=score(e),exam=e.kind==='exam',parts=paper.parts.filter(p=>numbersOf(p).some(n=>e.qs.includes(n)));
+ const names={right:'正解',wrong:'不正解',none:'未解答',check:'要確認'};
+ const firstCheck=e.qs.find(n=>resultOf(e,n)==='check'),firstWrong=e.qs.find(n=>['wrong','none'].includes(resultOf(e,n)));
+ main.replaceChildren(...[
+  h('div',{class:'bar'},h('a',{class:'bar-back',href:'#home'},icon('back'),paperInfo.name),h('strong',{},exam?'模擬試験の結果':'練習の結果')),
+  h('section',{class:'card result'},h('p',{class:'eyebrow'},scopeName(e.scope)+'　'+day(e.date)),
+   h('h1',{},h('span',{class:'score'},String(s.right)),' / '+s.total+'問　',exam?'正解':'1回目で正解'),
+   s.check?h('p',{class:'notice'},'自分で確かめる問題が '+s.check+'問 あります。解答例と比べて「できた／もう少し」を選ぶと、点数に入ります。'):null,
+   exam&&e.used?h('p',{class:'facts'},'かかった時間：',[...new Set(parts.map(p=>p.section))].map(k=>sectionNames[k]+' '+clock(e.used[k]||0)+(timed(k)?'（制限 '+paperInfo.minutes[k]+'分）':'')).join('　')):null,
+   h('div',{class:'buttons'},
+    firstCheck?h('a',{class:'solid',href:'#review/'+id+'/'+firstCheck},'自分で確かめる'):null,
+    firstWrong?h('a',{class:firstCheck?'ghost':'solid',href:'#review/'+id+'/'+firstWrong+'/wrong'},'間違いを見直す'):null,
+    h('a',{class:'ghost',href:'#review/'+id+'/'+e.qs[0]},'全部の解説を読む'),
+    h('a',{class:'ghost',href:exam?'#exam':'#practice/'+(e.scope==='review'?'review':e.scope)},exam?'もう一度受ける':'もう一度練習する')),
+   h('p',{class:'small-note'},'正解した問題の数です。HSK の公式の得点の計算方法とは違います。')),
+  h('section',{class:'card'},h('h2',{},'部分ごとの結果'),h('ul',{class:'part-results'},parts.map(p=>{
+   const ns=numbersOf(p).filter(n=>e.qs.includes(n)),right=ns.filter(n=>resultOf(e,n)==='right').length;
+   return h('li',{},h('div',{class:'part-result-head'},h('strong',{},sectionNames[p.section]+' 第'+partNumber(p)+'部分'),h('span',{},p.title),h('b',{},right+' / '+ns.length)),
+    h('div',{class:'numbers'},ns.map(n=>{const r=resultOf(e,n);return h('a',{class:r,href:'#review/'+id+'/'+n,'aria-label':'問'+n+' '+names[r]},String(n));})));
+  })),h('p',{class:'legend'},h('span',{class:'right'},'正解'),h('span',{class:'wrong'},'不正解'),h('span',{class:'none'},'未解答'),s.check?h('span',{class:'check'},'要確認'):null))
+ ].filter(Boolean));
+}
+function reviewPage(id,number,only){
+ const e=state.history.find(x=>x.id===id);
+ if(!e||!questionOf.has(number)){location.hash='home';return;}
+ const inEntry=u=>u.qs.some(q=>e.qs.includes(q.n)),bad=u=>u.qs.some(q=>e.qs.includes(q.n)&&resultOf(e,q.n)!=='right');
+ const here=unitOf.get(number),list=allUnits.filter(u=>inEntry(u)&&(!only||bad(u)||u===here)),at=list.indexOf(here);
+ const link=(u,cls,...kids)=>u?h('a',{class:cls,href:'#review/'+id+'/'+u.id+(only?'/wrong':'')},kids):h('span',{});
+ const ctx={mode:'review',get:n=>e.ans[n],set(n,a){e.ans[n]=a;if(a.self)record(questionOf.get(n).q,a.self==='ok');saveState();},changed(){}};
+ const view=unitView(here,ctx);
+ main.classList.toggle('wide',view.root.classList.contains('split'));
+ main.replaceChildren(
+  h('div',{class:'bar'},h('a',{class:'bar-back',href:'#result/'+id},icon('back'),'結果'),h('strong',{},scopeName(here.part.id)),h('span',{class:'counter'},(at+1)+' / '+list.length),pinyinSwitch(),
+   h('a',{class:'switch',href:'#review/'+id+'/'+number+(only?'':'/wrong'),'aria-pressed':String(Boolean(only)),role:'button'},'間違いだけ')),
+  h('section',{class:'part-head slim'},h('h1',{},here.part.title)),
+  h('div',{class:'stage'},view.root),
+  h('nav',{class:'steps'},link(list[at-1],'ghost',icon('back'),'前へ'),h('span',{}),list[at+1]?link(list[at+1],'solid','次へ',icon('next')):h('a',{class:'solid',href:'#result/'+id},'結果に戻る')));
+}
+
+/* ---------- キーボード：A〜G・1〜7 で選び、Enter で次へ ---------- */
+let keyboard=null;
+document.addEventListener('keydown',e=>{
+ if(!keyboard||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||dialog.open)return;
+ if(e.target.closest('input,textarea,select'))return;
+ if(e.key==='Enter'){if(!e.target.closest('button,a,summary')||e.target.closest('.options')){if(!keyboard.views().some(v=>!v.solved())){e.preventDefault();keyboard.next();}}return;}
+ const i=/^[1-9]$/.test(e.key)?Number(e.key)-1:ExamCore.LETTERS.indexOf(e.key.toUpperCase());
+ if(i<0||e.key.length!==1)return;
+ const v=keyboard.views().find(x=>!x.solved()&&x.kind==='choice');
+ const b=v&&v.root.querySelectorAll('.options .option')[i];
+ if(b&&!b.disabled){e.preventDefault();b.click();}
+});
+
+/* ---------- 切り替え ---------- */
+let opened=false;
+function route(){
+ leave();keyboard=null;
+ main.classList.remove('wide');
+ if(dialog.open)dialog.close();
+ if(!paperId){catalogPage();return;}
+ const [page,a,b,c]=location.hash.slice(1).split('/');
+ const direct=/^q(\d+)$/.exec(page);
+ document.title=paperInfo.name+'｜HSK 3.0 サンプル問題演習';
+ applyPinyin(pinyinOn());
+ if(direct&&unitOf.has(Number(direct[1])))practicePage(unitOf.get(Number(direct[1])).part.id,Number(direct[1]));
+ else if(page==='practice'){
+  const scope=oldScopes[a]||a;
+  if(['all','review'].includes(scope)||sections().includes(scope)||paper.parts.some(p=>p.id===scope))practicePage(scope);
+  else homePage();
+ }else if(page==='exam')examPage();
+ else if(page==='result')resultPage(a);
+ else if(page==='review')reviewPage(a,Number(b),c==='wrong');
+ else homePage();
+ if(page==='history'&&document.getElementById('history'))document.getElementById('history').scrollIntoView();
+ else scrollTo(0,0);
+ if(opened)main.focus({preventScroll:true});
+ opened=true;
+}
+
+function addScript(src){
+ return new Promise((resolve,reject)=>{
+  const s=document.createElement('script');
+  s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error(src));
+  document.head.append(s);
+ });
+}
+async function start(){
+ ExamPlayer.setRate(prefs.rate||1);
+ if(paperId){
+  try{await addScript(assetDir+'paper.js'+version);}
+  catch{main.replaceChildren(h('p',{class:'card notice'},'問題を読み込めませんでした。通信状態を確かめて、ページを読み直してください。'));return;}
+  await addScript(assetDir+'pinyin.js'+version).catch(()=>{});
+  paper=window.examPaper;
+  pinyinTable=ExamCore.pinyinTable(window.examPinyin);
+  allUnits=ExamCore.units(paper);
+  for(const u of allUnits)for(const q of u.qs)unitOf.set(q.n,u);
+  for(const part of paper.parts)for(const set of part.sets)for(const q of set.questions)questionOf.set(q.n,{part,set,q});
+  importOldHistory(paper);
+ }
+ addEventListener('hashchange',route);
+ addEventListener('pagehide',()=>{if(paperId)saveState();});
+ route();
+}
+start();

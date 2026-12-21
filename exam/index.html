@@ -1,7 +1,31 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#113d31"><title>HSK 3.0 サンプル問題</title><meta name="description" content="新版HSK（HSK 3.0）公式サンプル問題を、日本語の解説つきで練習・模擬試験できる学習ページ。"><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head><body>
-<header><div class="top"><a class="brand" href="#home" aria-label="HSK 3.0 演習室（ホーム）"><i class="logo" aria-hidden="true">漢</i><span class="brand-text">HSK 3.0 演習室</span></a><nav aria-label="メインナビゲーション"><a href="#home" id="nav-home">問題演習</a><a href="#history" id="nav-history">学習履歴</a><a href="../index.html">単語・文法</a></nav></div></header>
-<main id="main" tabindex="-1"><noscript><p class="card">このページを使うには JavaScript を有効にしてください。</p></noscript></main>
-<dialog id="dialog" aria-labelledby="dialog-title" aria-describedby="dialog-text"><h2 id="dialog-title"></h2><p id="dialog-text"></p><div class="actions"><button id="cancel" class="ghost">解答に戻る</button><button id="accept" class="solid">提出する</button></div></dialog>
-<footer><span>HSK 3.0 演習室</span><span id="paper-footer">HSK 3.0 サンプル問題</span></footer>
-<script src="catalog.js"></script><script src="papers.js"></script></body></html>
+<html lang="ja">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>HSK 3.0 サンプル問題演習</title>
+ <meta name="description" content="新版 HSK（HSK 3.0）の公式サンプル問題を、日本語の解説つきで1問ずつ練習し、時間を計って解ける学習ページ。">
+ <link rel="icon" href="data:,">
+ <link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+ <header class="masthead">
+  <a class="brand" href="index.html"><span class="seal" lang="zh-CN" aria-hidden="true">练</span><span><small>HSK 3.0</small><strong>サンプル問題演習</strong></span></a>
+  <nav aria-label="サイト内の移動"><a href="index.html">級の一覧</a><a href="../index.html">単語・漢字・文法</a></nav>
+ </header>
+ <main id="main" tabindex="-1"><noscript><p class="card">このページを使うには JavaScript を有効にしてください。</p></noscript></main>
+ <dialog aria-labelledby="dialog-title" aria-describedby="dialog-text">
+  <form method="dialog"><h2 id="dialog-title"></h2><p id="dialog-text"></p>
+   <div class="buttons"><button value="no" class="ghost">戻る</button><button id="accept" value="yes" class="solid"></button></div></form>
+ </dialog>
+ <!-- 普通のスクリプトをこの順に読み込みます（モジュールや fetch は使わないので、フォルダーから直接開いても動きます）。 -->
+ <script src="catalog.js?v=2"></script>
+ <script src="core.js?v=2"></script>
+ <script src="store.js?v=2"></script>
+ <script src="player.js?v=2"></script>
+ <script src="ui.js?v=2"></script>
+ <script src="lookup.js?v=2"></script>
+ <script src="questions.js?v=2"></script>
+ <script src="app.js?v=2"></script>
+</body>
+</html>

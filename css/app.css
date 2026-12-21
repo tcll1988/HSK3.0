@@ -1839,7 +1839,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
   }
 }
 
-/* 様巻演習（exam/）への入口：mock/ への入口の下に横いっぱいで置きます。 */
+/* サンプル問題演習（exam/）への入口：mock/ への入口の下に横いっぱいで置きます。 */
 .section-button.exam-link { grid-column: 1 / -1; min-height: 44px; color: var(--ink); text-decoration: none; border-color: var(--line); }
 .section-button.exam-link::after { content: "→"; position: absolute; top: 50%; right: 12px; transform: translateY(-50%); font-weight: 700; color: var(--accent); }
 .section-button.exam-link strong { color: var(--accent); }
