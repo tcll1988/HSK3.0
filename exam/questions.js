@@ -157,7 +157,7 @@ function questionView(unit,q,ctx){
   stem.replaceChildren(...[
    kind==='order'&&!open?h('p',{class:'preview',lang:get().v?'zh-CN':undefined},get().v?ExamCore.choice(set,q,get().v).zh:'（まだ選んでいません）'):null,
    q.img?h('figure',{class:'photo'+(q.min?' large':'')},picture(q.img,q.alt)):null,
-   q.images?h('div',{class:'photos'},q.images.map((p,i)=>h('figure',{},picture(p.img,p.ja),h('figcaption',{},'写真'+(i+1))))):null,
+   q.images?h('div',{class:'photos'+(q.images.length===4?' four':'')},q.images.map((p,i)=>h('figure',{},picture(p.img,p.ja),h('figcaption',{},'写真'+(i+1))))):null,
    q.pinyin&&kind==='choice'?h('p',{class:'pinyin-clue'},q.pinyin):null,
    q.word&&kind!=='choice'?h('p',{class:'word-clue'},'使う語：',zh(q.word),open?h('span',{class:'ja'},'（'+q.wordJa+'）'):null):null,
    q.word&&kind==='choice'&&open?h('p',{class:'word-clue'},zh(q.word),h('span',{class:'ja'},'（'+q.wordJa+'）')):null,
@@ -172,7 +172,7 @@ function questionView(unit,q,ctx){
  // 書く問題・話す問題の入力欄（描き直しても消えないよう、最初に1度だけ作ります）。
  let field=null;
  if(kind==='char'||kind==='short'){
-  field=h('input',{type:'text',lang:'zh-CN',autocomplete:'off',spellcheck:'false',maxlength:kind==='char'?4:40,value:get().v||'',class:kind==='char'?'char-field':'short-field','aria-label':'問'+n+'の答え',readonly:review});
+  field=h('input',{type:'text',lang:'zh-CN',autocomplete:'off',spellcheck:'false',maxlength:40,value:get().v||'',class:kind==='char'?'char-field':'short-field','aria-label':'問'+n+'の答え',readonly:review});
   const form=h('form',{class:'answer-form',onsubmit:e=>{e.preventDefault();submit();}},field,exam||review?null:h('button',{type:'submit',class:'solid'},'答え合わせ'));
   if(!review)field.addEventListener('input',()=>{if(exam)put({v:field.value.trim()},true),ctx.changed(q);});
   task.append(form);
@@ -188,6 +188,12 @@ function questionView(unit,q,ctx){
  }
 
  function submit(){
+  // 模擬試験では正誤を出さず、次の入力欄へ移るだけです。
+  if(exam){
+   const list=[...document.querySelectorAll('.char-field,.short-field')],next=list[list.indexOf(field)+1];
+   if(next)next.focus();else field.blur();
+   return;
+  }
   const v=field.value.trim(),a=get();
   if(!v||a.ok){field.focus();return;}
   if(ExamCore.judge(set,q,v)){put({v,ok:true});return;}

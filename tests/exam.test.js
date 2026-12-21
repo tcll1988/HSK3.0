@@ -334,6 +334,8 @@ test('browser: mock exam with the full recording, marking and review', async () 
       assert.equal(await page.locator('.unit .feedback, .unit .option.right, .unit .option.wrong').count(), 0, 'no marking during the exam');
       await page.reload();
       assert.equal(await page.locator('#q1 .option.chosen').getAttribute('data-v'), 'C');
+      const at = await page.evaluate(() => ExamPlayer.position({ src: samplePath(paperInfo.media.main), start: 0, end: Infinity }));
+      assert.ok(at >= q6.audio[0], 'the recording continues from where it was: ' + at);
 
       // 分野を終えるときは、答えていない問題を確かめます。
       for (let i = 0; i < 9 && !(await page.locator('.steps .solid').textContent()).includes('終えて'); i++) await page.locator('.steps .solid').click();
@@ -353,6 +355,18 @@ test('browser: mock exam with the full recording, marking and review', async () 
       await page.locator('.part-results a').first().click();
       assert.match(await page.locator('#q1 .verdict').textContent(), /あなたの解答：C/);
       assert.equal(await page.locator('#q1 button.option').count(), 0, 'answers cannot be changed in the review');
+
+      // 1つの分野だけ。漢字を書いて Enter を押しても正誤は出ず、次の欄へ移ります。
+      await page.open('?paper=S2#exam');
+      await page.locator('.one-section button', { hasText: '筆記' }).click();
+      await page.locator('.steps .solid').click();
+      for (const [n, text] of [[56, '大'], [57, '可']]) {
+        await page.locator(`#q${n} input`).fill(text);
+        await page.keyboard.press('Enter');
+        assert.equal(await page.locator(`#q${n + 1} input`).evaluate((e) => e === document.activeElement), true);
+        assert.deepEqual(await page.evaluate((i) => state.exam.ans[i], n), { v: text });
+      }
+      assert.equal(await page.locator('.unit .feedback').count(), 0);
     });
   } finally { await browser.close(); server.close(); }
 });

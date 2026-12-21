@@ -328,12 +328,14 @@ function examPage(){
   const follow=h('input',{type:'checkbox',checked:prefs.follow!==false,onchange:e=>{prefs.follow=e.target.checked;savePrefs();}});
   audioBar=h('div',{class:'exam-audio'},playerBar(full,'通しの音声',true),h('label',{class:'tick'},follow,'音声に合わせて問題を移動する'));
   const line=ExamCore.timeline(paper);
-  let now=ExamCore.questionAt(line,d.pos||0);
+  let now=ExamCore.questionAt(line,d.pos||0),typed=0;
+  stage.addEventListener('input',()=>{typed=Date.now();});
   whenLeaving(ExamPlayer.listen(s=>{
    if(!s.playing||s.clip!==full)return;
    d.pos=s.time;
    const n=ExamCore.questionAt(line,s.time);
-   if(n===now)return;
+   // 答えを書いている間は動かさず、書き終わってから移動します。
+   if(n===now||Date.now()-typed<2500)return;
    now=n;
    if(!n||!follow.checked)return;
    const p=questionOf.get(n).part;

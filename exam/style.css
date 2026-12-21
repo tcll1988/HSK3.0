@@ -18,7 +18,7 @@
  --shadow:0 4px 12px -2px rgb(0 0 0/.38);--shadow-lg:0 26px 58px -12px rgb(0 0 0/.7);
 }}
 *{box-sizing:border-box}
-body{margin:0;overflow-x:clip;color:var(--ink);background:radial-gradient(ellipse 80% 45% at 15% 0%,var(--paper-accent),transparent 70%) fixed,var(--paper);font:400 1rem/1.7 var(--font-sans);-webkit-text-size-adjust:100%}
+body{margin:0;overflow-x:clip;line-break:strict;color:var(--ink);background:radial-gradient(ellipse 80% 45% at 15% 0%,var(--paper-accent),transparent 70%) fixed,var(--paper);font:400 1rem/1.7 var(--font-sans);-webkit-text-size-adjust:100%}
 h1,h2,h3,h4,p,ul,ol,figure,fieldset{margin:0;padding:0}
 ul,ol{list-style:none}
 fieldset{border:0;min-width:0}
@@ -178,6 +178,7 @@ u{text-decoration:underline wavy var(--accent) 1.5px;text-underline-offset:6px}
 /* 作文の絵・グラフは、細かいところまで見えるように大きく出します。 */
 .photo.large img{max-height:min(80vh,600px);padding:10px}
 .photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.photos.four{max-width:640px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 .photos img{width:100%;aspect-ratio:4/3;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:#fff}
 figcaption{margin-top:4px;color:var(--muted);font-size:.8125rem;text-align:center}
 .word-clue{font-weight:600}
