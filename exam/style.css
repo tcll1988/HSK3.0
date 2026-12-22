@@ -46,6 +46,8 @@ main,.hero,.hero-copy,.paper-card,.part-head,.example,.unit,.exam-stage,.shared,
 .ghost:hover:not(:disabled),.choice-ok:hover,.choice-ng:hover{background:var(--accent-soft)}
 .ghost:disabled{color:var(--muted);border-color:var(--line);opacity:.6}
 .big{min-height:52px;font-size:1.05rem}
+/* 見出しや選択肢の訳は、最後の行に1字だけ残らないように折り返します。 */
+h1,.part-title strong,.option-body .ja,figcaption{text-wrap:balance;word-break:auto-phrase;overflow-wrap:anywhere}
 .keep{display:inline-block}
 .small,.switch{min-height:36px;padding:4px 12px;border-color:var(--line-strong);border-radius:10px;color:var(--muted);background:var(--card);font-size:.8125rem;white-space:nowrap}
 .small:hover,.switch:hover{color:var(--ink);background:var(--hover)}
