@@ -122,17 +122,17 @@ test('core: texts, units, marking and the position in the recording', () => {
   }
 });
 
-// 長い録音の途中から再生できるよう、Range リクエストに応えるサーバー（GitHub Pages と同じ）。
-function serve() {
+// 長い録音の途中から再生できるよう、Range リクエストに応えるサーバー（GitHub Pages と同じ）。serve(false) は応えません。
+function serve(ranges = true) {
   const types = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.pdf': 'application/pdf' };
   const server = http.createServer((req, res) => {
     const file = path.resolve(ROOT + decodeURIComponent(new URL(req.url, 'http://localhost').pathname));
     if (!file.startsWith(ROOT + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404).end(); return; }
     const size = fs.statSync(file).size;
     const type = types[path.extname(file)] || 'application/octet-stream';
-    const range = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
+    const range = ranges && /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
     const [start, end] = range ? [Number(range[1] || 0), range[2] ? Math.min(Number(range[2]), size - 1) : size - 1] : [0, size - 1];
-    res.writeHead(range ? 206 : 200, { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Length': end - start + 1, ...(range ? { 'Content-Range': `bytes ${start}-${end}/${size}` } : {}) });
+    res.writeHead(range ? 206 : 200, { 'Content-Type': type, ...(ranges ? { 'Accept-Ranges': 'bytes' } : {}), 'Content-Length': end - start + 1, ...(range ? { 'Content-Range': `bytes ${start}-${end}/${size}` } : {}) });
     fs.createReadStream(file, { start, end }).pipe(res);
   });
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
@@ -248,6 +248,35 @@ test('browser: practice from a folder and from a server', async (t) => {
       assert.equal(await page.locator('.history li').count(), 1);
     }));
   } finally { await browser.close(); server.close(); }
+});
+
+test('browser: an ignored jump is repeated, and a server that cannot start in the middle is explained', async () => {
+  const servers = [await serve(), await serve(false)];
+  const [good, plain] = servers.map((s) => 'http://127.0.0.1:' + s.address().port + '/exam/index.html');
+  const browser = await launch();
+  try {
+    // 最初の位置合わせを聞き流す端末のまね。
+    await visit(browser, good, async (page) => {
+      await page.addInitScript(() => {
+        const media = HTMLMediaElement.prototype;
+        const time = Object.getOwnPropertyDescriptor(media, 'currentTime'), src = Object.getOwnPropertyDescriptor(media, 'src');
+        window.ignored = 0;
+        Object.defineProperty(media, 'currentTime', { ...time, set(v) { if (window.ignored++) time.set.call(this, v); } });
+        Object.defineProperty(media, 'src', { ...src, set(v) { src.set.call(this, v.replace(/#t=.*/, '')); } });
+      });
+      await page.open('?paper=S2#practice/L1');
+      await page.locator('#q1 .play').click();
+      await page.waitForFunction(() => { const c = clipOf(questionOf.get(1).q.audio); return ExamPlayer.playing(c) && ExamPlayer.position(c) > c.start + 0.4; });
+      assert.ok(await page.evaluate(() => window.ignored) >= 2);
+      assert.equal(await page.locator('#q1 .player-error').isVisible(), false);
+    });
+    await visit(browser, plain, async (page) => {
+      await page.open('?paper=S2#practice/L1');
+      await page.locator('#q1 .play').click();
+      await page.locator('#q1 .player-error').waitFor();
+      assert.match(await page.locator('#q1 .player-error').textContent(), /録音の途中から再生できません/);
+    });
+  } finally { await browser.close(); servers.forEach((s) => s.close()); }
 });
 
 test('browser: ordering, writing and speaking', async () => {

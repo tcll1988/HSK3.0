@@ -110,7 +110,7 @@ function homePage(){
     h('progress',{max:all.length,value:t.done,'aria-label':'解いた問題'}),
     h('p',{class:'facts'},t.done?t.done+' / '+all.length+'問を解き、'+t.right+'問が1回目で正解でした。':'まだ解いていません。下の部分ごとに、少しずつ進められます。')),
    h('div',{class:'hero-actions'},
-    h('a',{class:'solid big',href:'#practice/'+next},icon('play'),(open||t.done?'続きから練習する':'練習を始める')+'（'+scopeName(next)+'）'),
+    h('a',{class:'solid big',href:'#practice/'+next},icon('play'),h('span',{},open||t.done?'続きから練習する':'練習を始める',h('span',{class:'keep'},'（'+scopeName(next)+'）'))),
     h('a',{class:'ghost',href:'#exam'},icon('clock'),state.exam?'模擬試験の続き':'模擬試験を受ける'),
     wrong.length?h('a',{class:'ghost',href:'#practice/review'},icon('redo'),'要復習の '+wrong.length+'問を解く'):null)),
   ...sections().map(s=>h('section',{class:'part-list'},h('div',{class:'section-head'},h('h2',{},sectionNames[s]),h('a',{class:'textlink',href:'#practice/'+s},'まとめて練習する')),h('ul',{},partsOf(s).map(partRow)))),

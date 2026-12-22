@@ -33,6 +33,9 @@ main:focus,.unit:focus{outline:0}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .icon{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em}
 
+/* 縦1列の並びは、中の文で幅が広がらないようにします（Safari はピンイン付きの文の最小幅を大きく見積もります）。 */
+main,.hero,.hero-copy,.paper-card,.part-head,.example,.unit,.exam-stage,.shared,.options,.bank ul,.bank ol,.feedback,.self-check,.after,.material,.material ol,.recorder,.result,.part-results,.setup,.one-section,.plain{grid-template-columns:minmax(0,1fr)}
+
 /* 共通の部品 */
 .card{padding:22px 24px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow)}
 .solid,.ghost,.small,.switch,.choice-ok,.choice-ng{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 20px;border:1px solid transparent;border-radius:12px;font-weight:700;line-height:1.4;text-decoration:none}
@@ -43,6 +46,7 @@ main:focus,.unit:focus{outline:0}
 .ghost:hover:not(:disabled),.choice-ok:hover,.choice-ng:hover{background:var(--accent-soft)}
 .ghost:disabled{color:var(--muted);border-color:var(--line);opacity:.6}
 .big{min-height:52px;font-size:1.05rem}
+.keep{display:inline-block}
 .small,.switch{min-height:36px;padding:4px 12px;border-color:var(--line-strong);border-radius:10px;color:var(--muted);background:var(--card);font-size:.8125rem;white-space:nowrap}
 .small:hover,.switch:hover{color:var(--ink);background:var(--hover)}
 .switch span{font-weight:500}
@@ -394,5 +398,7 @@ td:last-child{min-width:6.6em}
  .steps .solid,.steps .ghost{min-width:0;padding:8px 16px}
 }
 @media (hover:none){.keys{display:none}}
+/* iPhone は 16px より小さい入力欄に触れると画面を拡大するため、指で使う端末では大きめにします。 */
+@media (pointer:coarse){.speed select{font-size:16px}}
 @media (prefers-reduced-motion:no-preference){.solid,.ghost,.option,.small,.switch{transition:background-color .15s,border-color .15s}}
 @media print{.masthead nav,.bar,.steps,.sheet,.player{display:none}}

@@ -3,7 +3,7 @@ const ExamPlayer=(()=>{
  const audio=new Audio();
  audio.preload='metadata';
  const listeners=new Set();
- let clip=null,want=null,watcher=0,rate=1,problem='';
+ let clip=null,want=null,goal=0,tries=0,watcher=0,rate=1,problem='';
 
  const same=(a,b)=>Boolean(a&&b&&a.src===b.src&&a.start===b.start&&a.end===b.end);
  const finish=c=>Number.isFinite(c.end)?c.end:(audio.duration||Infinity);
@@ -13,13 +13,16 @@ const ExamPlayer=(()=>{
  }
  function tick(){
   if(!clip||audio.paused)return;
-  // 途中から再生できないサーバー（Range 非対応）では、頭に戻ってしまいます。
-  if(want===null&&audio.currentTime<clip.start-1.5){problem='range';audio.pause();return;}
+  // 頭から流れてしまったときは、位置を合わせ直します。くり返すなら、途中から再生できないサーバー（Range 非対応）です。
+  if(want===null&&audio.currentTime<clip.start-1.5){
+   if(tries++<2)moveTo(goal);else{problem='range';audio.pause();}
+   return;
+  }
   if(audio.currentTime>=finish(clip)){audio.pause();want=clip.start;}
   tell();
  }
  function moveTo(t){
-  want=t;
+  want=goal=t;
   if(audio.readyState>=1)audio.currentTime=t;
  }
  audio.addEventListener('loadedmetadata',()=>{if(want!==null&&Math.abs(audio.currentTime-want)>.3)audio.currentTime=want;tell();});
@@ -31,10 +34,10 @@ const ExamPlayer=(()=>{
 
  function play(next,from){
   const start=from===undefined?next.start:Math.min(Math.max(from,next.start),finish(next));
-  clip=next;problem='';
+  clip=next;problem='';tries=0;
   if(audio.dataset.file!==next.src||audio.error){
    audio.dataset.file=next.src;
-   want=start;
+   want=goal=start;
    audio.src=next.src+'#t='+start;
   }else moveTo(start);
   audio.playbackRate=rate;
@@ -54,7 +57,7 @@ const ExamPlayer=(()=>{
   },
   stop(){audio.pause();},
   // 再生はせずに、次に再生する位置だけを決めます（模擬試験の続きから）。
-  cue(c,t){audio.pause();clip=c;problem='';want=t;if(audio.dataset.file!==c.src){audio.dataset.file=c.src;audio.src=c.src+'#t='+t;}else moveTo(t);tell();},
+  cue(c,t){audio.pause();clip=c;problem='';want=goal=t;if(audio.dataset.file!==c.src){audio.dataset.file=c.src;audio.src=c.src+'#t='+t;}else moveTo(t);tell();},
   length:()=>audio.duration,
   rate:()=>rate,
   setRate(v){rate=v;audio.playbackRate=v;},
