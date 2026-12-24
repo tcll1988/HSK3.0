@@ -1,0 +1,138 @@
+/* mock/ の見た目を単語サイト（css/app.css）に合わせる上書き。色の対応は tcll1988/HSK3.0 README を参照。
+   ビルドし直しても残るように、assets/ とは別のファイルにしています。 */
+@font-face { font-family: "KD Pinyin"; font-weight: 500; font-display: swap; src: url("../css/fonts/pinyin-rounded-500.woff2") format("woff2"); unicode-range: U+00C0-00C1, U+00C8-00C9, U+00CC-00CD, U+00D2-00D3, U+00D9-00DA, U+00DC, U+00E0-00E1, U+00E8-00E9, U+00EC-00ED, U+00F2-00F3, U+00F9-00FA, U+00FC, U+0100-0101, U+0112-0113, U+011A-011B, U+012A-012B, U+0144, U+0148, U+014C-014D, U+016A-016B, U+01CD-01DC, U+01F9, U+1E3F; }
+:root { --font-ja: "KD Pinyin", "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif; --font-ja-serif: var(--font-ja); --font-sans: var(--font-ja); --default-font-family: var(--font-ja); --font-zh: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+body { font-family: var(--font-ja); font-weight: 500; }
+.font-serif-ja { font-family: var(--font-ja); font-weight: 800; }
+button, .font-bold, .font-semibold, strong { font-weight: 700; }
+.paper-grain { background-image: none; }
+rt { font-family: var(--font-ja); }
+body{color:#1e2245;background-color:#f1f3fa}
+.border-\[\#1E3A5F\]{border-color:#5628c4}
+.border-\[\#1E3A5F\]\/30{border-color:#5628c44d}
+.border-\[\#2E7D5B\]{border-color:#0a7a40}
+.border-\[\#8B3A62\]{border-color:#ab1370}
+.border-\[\#A7D7BE\]{border-color:#9fdcb8}
+.border-\[\#B6DFC8\]{border-color:#9fdcb8}
+.border-\[\#C83E2B\]{border-color:#cf1f86}
+.border-\[\#C83E2B\]\/40{border-color:#cf1f8666}
+.border-\[\#D1C7B7\]{border-color:#c3c9e0}
+.border-\[\#D2DFEE\]{border-color:#cbb8fa}
+.border-\[\#D4DFEE\]{border-color:#cbb8fa}
+.border-\[\#D8CEBC\]{border-color:#c3c9e0}
+.border-\[\#D94A38\]{border-color:#cf1f86}
+.border-\[\#DCE6F2\]{border-color:#cbb8fa}
+.border-\[\#DCE8E0\]{border-color:#9fdcb8}
+.border-\[\#DECFA9\]{border-color:#efcf7c}
+.border-\[\#DFECE4\]{border-color:#9fdcb8}
+.border-\[\#E6B86A\]{border-color:#dc9d00}
+.border-\[\#E6DFD1\]{border-color:#dfe3f1}
+.border-\[\#E7A8A0\]{border-color:#f5b3d8}
+.border-\[\#E7D8BE\]{border-color:#efcf7c}
+.border-\[\#EAE4D7\]{border-color:#dfe3f1}
+.border-\[\#EFEAE0\]{border-color:#dfe3f1}
+.border-\[\#F0CFC9\]{border-color:#f5b3d8}
+.border-\[\#F0D5CE\]{border-color:#f5b3d8}
+.border-\[\#F0DFC1\]{border-color:#efcf7c}
+.border-\[\#F0ECE3\]{border-color:#dfe3f1}
+.border-\[\#F3C6BE\]{border-color:#f5b3d8}
+.bg-\[\#1E3A5F\]{background-color:#5628c4}
+.bg-\[\#1E3A5F\]\/\[0\.045\]{background-color:#5628c40b}
+.bg-\[\#1F2328\]{background-color:#1e2245}
+.bg-\[\#2E7D5B\]{background-color:#0a7a40}
+.bg-\[\#A63122\]{background-color:#9d1064}
+.bg-\[\#C83E2B\]{background-color:#cf1f86}
+.bg-\[\#C83E2B\]\/\[0\.04\]{background-color:#cf1f860a}
+.bg-\[\#C83E2B\]\/\[0\.045\]{background-color:#cf1f860b}
+.bg-\[\#D94A38\]{background-color:#cf1f86}
+.bg-\[\#E6DFD1\]{background-color:#dfe3f1}
+.bg-\[\#E69B2E\]{background-color:#dc9d00}
+.bg-\[\#EAF7F0\]{background-color:#dcf7e6}
+.bg-\[\#EEF4FA\]{background-color:#ece4ff}
+.bg-\[\#EEF8F2\]{background-color:#dcf7e6}
+.bg-\[\#EFEAE0\]{background-color:#dfe3f1}
+.bg-\[\#F0F5FA\]{background-color:#ece4ff}
+.bg-\[\#F2FAF5\]{background-color:#dcf7e6}
+.bg-\[\#F3EFE8\]{background-color:#e8ebf6}
+.bg-\[\#F4FBF7\]{background-color:#eefbf3}
+.bg-\[\#F5F2EB\]{background-color:#f1f3fa}
+.bg-\[\#F5F9FE\]{background-color:#f6f2ff}
+.bg-\[\#F7FAFE\]{background-color:#f6f2ff}
+.bg-\[\#F7FBF8\]{background-color:#eefbf3}
+.bg-\[\#FAF8F4\]{background-color:#f1f3fa}
+.bg-\[\#FAF8F4\]\/92{background-color:#f1f3faeb}
+.bg-\[\#FAF8F4\]\/95{background-color:#f1f3faf2}
+.bg-\[\#FCFBF8\]{background-color:#f7f8fc}
+.bg-\[\#FDF5F9\]{background-color:#fff3fa}
+.bg-\[\#FDF9F0\]{background-color:#fff8e0}
+.bg-\[\#FFF1EF\]{background-color:#ffe1f1}
+.bg-\[\#FFF2F0\]{background-color:#ffe1f1}
+.bg-\[\#FFF5E6\]{background-color:#fff0c4}
+.bg-\[\#FFF5F3\]{background-color:#ffe1f1}
+.bg-\[\#FFF7E6\]{background-color:#fff0c4}
+.bg-\[\#FFF8F6\]{background-color:#fff3fa}
+.bg-\[\#FFFBF2\]{background-color:#fff8e0}
+.from-\[\#C83E2B\]{--tw-gradient-from:#cf1f86}
+.via-\[\#D96B43\]{--tw-gradient-via:#cf1f86}
+.to-\[\#1E3A5F\]{--tw-gradient-to:#5628c4}
+.text-\[\#1B4D38\]{color:#065c2f}
+.text-\[\#1E3A5F\]{color:#5628c4}
+.text-\[\#1E6B47\]{color:#065c2f}
+.text-\[\#1F2328\]{color:#1e2245}
+.text-\[\#2E7D5B\]{color:#0a7a40}
+.text-\[\#4B3611\]{color:#352300}
+.text-\[\#4B5563\]{color:#353a60}
+.text-\[\#6B4E1B\]{color:#7a5000}
+.text-\[\#6B7280\]{color:#5a6085}
+.text-\[\#8A5A11\]{color:#7a5000}
+.text-\[\#8A7E6D\]{color:#5a6085}
+.text-\[\#8B3A62\]{color:#ab1370}
+.text-\[\#8C8478\]{color:#5a6085}
+.text-\[\#8E3A2F\]{color:#9d1064}
+.text-\[\#9A6324\]{color:#7a5000}
+.text-\[\#555E6B\]{color:#5a6085}
+.text-\[\#736B5E\]{color:#5a6085}
+.text-\[\#847B6D\]{color:#5a6085}
+.text-\[\#57606A\]{color:#5a6085}
+.text-\[\#374151\]{color:#353a60}
+.text-\[\#A63122\]{color:#9d1064}
+.text-\[\#B92E1C\]{color:#9d1064}
+.text-\[\#B57614\]{color:#7a5000}
+.text-\[\#C27D1A\]{color:#7a5000}
+.text-\[\#C83E2B\]{color:#cf1f86}
+.text-\[\#D94A38\]{color:#cf1f86}
+@media(hover:hover){:is(:where(.group):hover .group-hover\:text-\[\#C83E2B\]){color:#cf1f86}}
+.selection\:bg-\[\#C83E2B\]\/15 ::selection{background-color:#cf1f8626}
+.selection\:bg-\[\#C83E2B\]\/15::selection{background-color:#cf1f8626}
+.selection\:text-\[\#C83E2B\] ::selection{color:#cf1f86}
+.selection\:text-\[\#C83E2B\]::selection{color:#cf1f86}
+@media(hover:hover){.hover\:border-\[\#1E3A5F\]\/40:hover{border-color:#5628c466}}
+@media(hover:hover){.hover\:border-\[\#C83E2B\]:hover{border-color:#cf1f86}}
+@media(hover:hover){.hover\:border-\[\#C83E2B\]\/50:hover{border-color:#cf1f8680}}
+@media(hover:hover){.hover\:border-\[\#C83E2B\]\/55:hover{border-color:#cf1f868c}}
+@media(hover:hover){.hover\:bg-\[\#8E291C\]:hover{background-color:#9d1064}}
+@media(hover:hover){.hover\:bg-\[\#162C49\]:hover{background-color:#3f1a9b}}
+@media(hover:hover){.hover\:bg-\[\#236548\]:hover{background-color:#065c2f}}
+@media(hover:hover){.hover\:bg-\[\#B13524\]:hover{background-color:#9d1064}}
+@media(hover:hover){.hover\:bg-\[\#EEF4FA\]:hover{background-color:#ece4ff}}
+@media(hover:hover){.hover\:bg-\[\#EFEAE0\]:hover{background-color:#dfe3f1}}
+@media(hover:hover){.hover\:bg-\[\#F0EAE0\]:hover{background-color:#e8ebf6}}
+@media(hover:hover){.hover\:bg-\[\#F3EFE8\]:hover{background-color:#e8ebf6}}
+@media(hover:hover){.hover\:bg-\[\#F7ECD4\]:hover{background-color:#ffe9a8}}
+@media(hover:hover){.hover\:bg-\[\#FAF2E1\]:hover{background-color:#fff0c4}}
+@media(hover:hover){.hover\:bg-\[\#FAF8F4\]:hover{background-color:#f1f3fa}}
+@media(hover:hover){.hover\:bg-\[\#FFE9E4\]:hover{background-color:#ffd0e8}}
+@media(hover:hover){.hover\:bg-\[\#FFF5F3\]:hover{background-color:#ffe1f1}}
+@media(hover:hover){.hover\:bg-\[\#FFFBF9\]:hover{background-color:#fff3fa}}
+@media(hover:hover){.hover\:text-\[\#1F2328\]:hover{color:#1e2245}}
+.focus\:border-\[\#1E3A5F\]:focus{border-color:#5628c4}
+.disabled\:bg-\[\#F5F2EB\]:disabled{background-color:#f1f3fa}
+rt{color:#5a6085}
+input[type=range].hsk-slider::-webkit-slider-thumb{background:#cf1f86}
+input[type=range].hsk-slider::-moz-range-thumb{background:#cf1f86}
+::-webkit-scrollbar-track{background:#e8ebf6}
+::-webkit-scrollbar-thumb{background:#c3c9e0}
+::-webkit-scrollbar-thumb:hover{background:#9aa2c4}
+/* 間違えた選択肢は赤、選んだだけのものはピンクで見分ける */
+.border-\[\#C83E2B\].bg-\[\#FFF2F0\] { border-color: #c22a1f; background-color: #ffe7e3; }
+:root { --mock-accent: #cf1f86; --mock-line: #dfe3f1; }
