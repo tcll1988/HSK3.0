@@ -278,7 +278,7 @@ export const FullAudioBar: React.FC<FullAudioBarProps> = ({
             onChange={(e) => onSeek(Number(e.target.value))}
             className="hsk-slider w-full cursor-pointer"
             style={{
-              background: `linear-gradient(to right, #C83E2B ${pct}%, #E6DFD1 ${pct}%)`,
+              background: `linear-gradient(to right, var(--mock-accent, #C83E2B) ${pct}%, var(--mock-line, #E6DFD1) ${pct}%)`,
             }}
             aria-label="音声再生位置"
           />

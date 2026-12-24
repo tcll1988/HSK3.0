@@ -159,8 +159,7 @@
     const panel = el("section", "panel gacha-panel");
     const heading = el("div", "gacha-heading");
     const title = el("div");
-    title.append(el("p", "eyebrow", "HSK " + ctx.levelName), el("h2", null, "単語ガチャ"));
-    title.append(el("p", "gacha-intro", "練習して、回して、ことばを集めよう。"));
+    title.append(el("h2", null, "HSK " + ctx.levelName + "級の単語ガチャ"));
     const wallet = el("span", "gacha-wallet");
     wallet.setAttribute("data-gacha-coins", "");
     wallet.setAttribute("aria-label", "所持コイン");
@@ -172,10 +171,10 @@
     const cabinet = el("div", "gacha-cabinet");
     const glass = el("div", "gacha-glass");
     for (let i = 0; i < 7; i += 1) glass.append(el("i", "gacha-capsule"));
-    cabinet.append(glass, el("div", "gacha-crank"), el("div", "gacha-chute"));
+    cabinet.append(glass, el("div", "gacha-crank"));
     cabinet.setAttribute("aria-hidden", "true");
     machine.append(cabinet);
-    const pull = el("button", "gacha-pull", "ガチャを回す · 3 コイン");
+    const pull = el("button", "gacha-pull", "3 コインで回す");
     pull.type = "button";
     pull.setAttribute("data-gacha-pull", "");
     const message = el("p", "gacha-message");
@@ -364,7 +363,7 @@
     }
 
     function update() {
-      wallet.textContent = "🪙 " + state.coins + " コイン";
+      wallet.textContent = state.coins + " コイン";
       pull.disabled = state.coins < cost;
       pity.textContent = "あと " + (guarantee - info.misses) + " 回以内で SR 以上";
       updateCollection();

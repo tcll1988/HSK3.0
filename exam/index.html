@@ -2,15 +2,20 @@
 <html lang="ja">
 <head>
  <meta charset="utf-8">
- <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
  <title>HSK 3.0 サンプル問題演習</title>
  <meta name="description" content="新版 HSK（HSK 3.0）の公式サンプル問題を、日本語の解説つきで1問ずつ練習し、時間を計って解ける学習ページ。">
+ <meta name="theme-color" content="#7747ee">
  <link rel="icon" href="data:,">
- <link rel="stylesheet" href="style.css?v=2">
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&amp;family=Noto+Sans+SC:wght@500;700&amp;display=swap">
+ <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
+ <!-- 読み込みが終わると、app.js が単語ページと同じ帯に置き換えます。 -->
  <header class="masthead">
-  <a class="brand" href="index.html"><span class="seal" lang="zh-CN" aria-hidden="true">练</span><span><small>HSK 3.0</small><strong>サンプル問題演習</strong></span></a>
+  <a class="brand" href="index.html"><strong>HSK 3.0 様巻</strong></a>
   <nav aria-label="サイト内の移動"><a href="index.html">級の一覧</a><a href="../index.html">単語・漢字・文法</a></nav>
  </header>
  <main id="main" tabindex="-1"><noscript><p class="card">このページを使うには JavaScript を有効にしてください。</p></noscript></main>
@@ -19,13 +24,14 @@
    <div class="buttons"><button value="no" class="ghost">戻る</button><button id="accept" value="yes" class="solid"></button></div></form>
  </dialog>
  <!-- 普通のスクリプトをこの順に読み込みます（モジュールや fetch は使わないので、フォルダーから直接開いても動きます）。 -->
- <script src="catalog.js?v=2"></script>
- <script src="core.js?v=2"></script>
- <script src="store.js?v=2"></script>
- <script src="player.js?v=2"></script>
- <script src="ui.js?v=2"></script>
- <script src="lookup.js?v=2"></script>
- <script src="questions.js?v=2"></script>
- <script src="app.js?v=2"></script>
+ <script src="../js/ui.js?v=3"></script>
+ <script src="catalog.js?v=3"></script>
+ <script src="core.js?v=3"></script>
+ <script src="store.js?v=3"></script>
+ <script src="player.js?v=3"></script>
+ <script src="ui.js?v=3"></script>
+ <script src="lookup.js?v=3"></script>
+ <script src="questions.js?v=3"></script>
+ <script src="app.js?v=3"></script>
 </body>
 </html>

@@ -9,6 +9,11 @@
   var QUESTION_COUNTS = [10, 20, 30, "all"];
   var PROGRESS_KEY = "hsk3-study-progress-v1";
   var GACHA_KEY = "hsk3-study-gacha-v1";
+  var ui = window.HSK_UI;
+  var el = ui.el;
+  var icon = ui.icon;
+  var iconButton = ui.iconButton;
+  var choiceRow = ui.choiceRow;
   var vocab = window.HSK.prepareVocab(window.HSK_VOCAB);
   var gachaDeck = window.HSK_GACHA.createDeck(vocab);
   function levelName(n) { return n === 7 ? "7–9" : String(n); }
@@ -41,8 +46,6 @@
   var listFilters = {};
   var filteredPages = {};
   var searchBookmarks = {};
-  var listToolsOpen = false;
-  var audioQueueOpen = false;
   var batchContext = null;
   var randomWordOrders = {};
   var pinyinWordOrders = {};
@@ -94,7 +97,9 @@
     markButtons: function () { markButtons(); },
     audioNote: audioNote,
     rewardGrammar: function (id) { return rewardCoin("grammar:" + id); },
-    gachaShortcut: gachaShortcut
+    gachaShortcut: gachaShortcut,
+    ui: ui,
+    searchSlot: function () { return app.querySelector(".topbar-search"); }
   });
 
   /* "音声の例：好吧" when the recording says more than the word itself,
@@ -348,6 +353,7 @@
     if (kind === "card" && view === "listen" && !window.HSK.listenable(entriesById.get(targets[0]))) view = "gloss";
     sessionSeed = fixedSeed;
     startRound(targets, kind || "review");
+    settingsOpen = false;
     offerResume = false;
     render();
     focusContent();
@@ -361,9 +367,9 @@
   }
 
   function gachaShortcut(label) {
-    var button = el("button", "secondary-button", label || "単語ガチャを開く");
+    var button = el("button", "secondary-button gacha-shortcut", label || "単語ガチャを開く");
     button.type = "button";
-    button.addEventListener("click", function () { app.querySelector('[data-section="gacha"]').click(); });
+    button.addEventListener("click", function () { openSection("gacha"); });
     return button;
   }
 
@@ -391,7 +397,7 @@
       practice: function () {
         var key = level + ":" + lastPracticeView;
         if (progress.activeKinds[key] === "card") progress.activeKinds[key] = "normal";
-        app.querySelector('[data-section="practice"]').click();
+        openSection("practice");
       }
     });
   }
@@ -417,26 +423,25 @@
   }
 
   function renderResume() {
-    var box = el("div", "resume-card");
-    var position = rememberedPosition();
-    var entry = entriesById.get(position.entryId);
-    box.appendChild(el("p", null, "HSK " + levelName(level) + " · " + (view === "list" ? (entry ? entry.hanzi + " から" : "前回の単語から") : view === "kanji" ? "漢字の続きから" : view === "grammar" ? "文法の続きから" : view === "gacha" ? "単語ガチャ" : "前回の練習から")));
-    var button = el("button", "secondary-button", "続きから学ぶ");
+    var box = el("section", "resume-card");
+    box.setAttribute("aria-label", "前回の続き");
+    var entry = entriesById.get(rememberedPosition().entryId);
+    box.appendChild(el("p", "resume-text", entry ? "前回は「" + entry.hanzi + "」まで" : "前回の続きから学べます"));
+    var button = el("button", "resume-button", "続きから学ぶ");
     button.type = "button";
     button.setAttribute("data-resume", "");
     button.addEventListener("click", function () {
       offerResume = false;
       entry = entriesById.get(rememberedPosition().entryId);
-      if (view === "list") { searchQueries[level] = ""; listFilters[level] = "all"; }
+      searchQueries[level] = "";
+      listFilters[level] = "all";
       render();
       focusContent();
       var row = entry && app.querySelector('.word[data-entry-id="' + entry.id + '"]');
       if (row) {
         row.tabIndex = -1;
         row.focus({ preventScroll: true });
-        var toolbar = app.querySelector(".list-toolbar");
-        var offset = toolbar && getComputedStyle(toolbar).position === "sticky" ? toolbar.getBoundingClientRect().height : 12;
-        window.scrollBy({ top: row.getBoundingClientRect().top - offset - 8, behavior: "instant" });
+        window.scrollBy({ top: row.getBoundingClientRect().top - stickyBottom() - 10, behavior: "instant" });
       }
     });
     box.appendChild(button);
@@ -449,14 +454,14 @@
     var scheduled = wrongWords(false);
     var passed = Object.keys(progress.reviews).filter(function (id) { return entriesById.get(Number(id)).level === level && window.HSK_STUDY.passedToday(progress.reviews[id]); }).length;
     box.hidden = !scheduled.length && !passed;
-    var button = el("button", "secondary-button", "今日の復習 · " + ids.length + " 語");
+    var button = el("button", "secondary-button", "HSK " + levelName(level) + "級の復習 " + ids.length + "語");
     button.type = "button";
     button.hidden = !ids.length;
     button.setAttribute("data-review-start", "");
     button.addEventListener("click", function () { beginReview(wrongWords()); });
     box.appendChild(button);
     var future = scheduled.map(function (id) { return progress.reviews[id].due; }).filter(function (day) { return day > window.HSK_STUDY.todayKey(); }).sort();
-    box.appendChild(el("p", "review-summary", "HSK " + levelName(level) + " · 今日通過 " + passed + " 語" + (future.length ? " · 次回 " + future[0].slice(5).replace("-", "/") : "")));
+    box.appendChild(el("p", "review-summary", "HSK " + levelName(level) + "級：今日通過 " + passed + "語" + (future.length ? "・次回 " + future[0].slice(5).replace("-", "/") : "")));
     return box;
   }
 
@@ -467,26 +472,21 @@
 
   function renderDaily() {
     var box = el("div", "daily-card");
-    var copy = el("div", "daily-copy");
     var count = todayLearned();
     var due = Object.keys(progress.reviews).filter(function (id) { return window.HSK_STUDY.isDue(progress.reviews[id]); }).length;
-    copy.appendChild(el("strong", "daily-progress", "今日の新しい単語 " + count + " / " + preferences.dailyGoal));
-    copy.appendChild(el("span", null, count >= preferences.dailyGoal ? "今日の目標達成！ · 復習 " + due + " 語" : "全級の合計 · 今日の復習 " + due + " 語"));
-    box.appendChild(copy);
+    var head = el("div", "daily-head");
+    head.appendChild(el("h3", null, "今日の新しい単語"));
+    head.appendChild(el("strong", "daily-progress", count + " / " + preferences.dailyGoal));
+    box.appendChild(head);
     var meter = el("progress");
     meter.max = preferences.dailyGoal;
     meter.value = Math.min(count, preferences.dailyGoal);
-    meter.setAttribute("aria-label", "今日の新しい単語の進捗");
+    meter.setAttribute("aria-label", "今日の目標の達成状況");
     box.appendChild(meter);
-    var label = el("label", "daily-goal");
-    label.appendChild(el("span", null, "目標"));
-    var select = el("select");
-    select.setAttribute("data-daily-goal", "");
-    [10, 20].forEach(function (number) { var option = el("option", null, number + " 語"); option.value = String(number); select.appendChild(option); });
-    select.value = String(preferences.dailyGoal);
-    select.addEventListener("change", function () { preferences.dailyGoal = Number(select.value); savePreferences(); refreshDaily(); });
-    label.appendChild(select);
-    box.appendChild(label);
+    var goal = choiceRow("目標", "data-daily-goal", [[10, "10語"], [20, "20語"]], preferences.dailyGoal);
+    goal.addEventListener("change", function () { preferences.dailyGoal = Number(goal.value); savePreferences(); refreshDaily(); });
+    box.appendChild(goal);
+    box.appendChild(el("p", "daily-note", (count >= preferences.dailyGoal ? "今日の目標達成！" : "全部の級の合計です。") + "今日の復習は " + due + "語。"));
     if (due) {
       var review = el("button", "secondary-button", "今日の復習を始める");
       review.type = "button";
@@ -503,32 +503,41 @@
     return box;
   }
 
+  function renderDailyMini() {
+    var box = el("section", "daily-mini");
+    box.setAttribute("aria-label", "今日の目標");
+    var count = todayLearned();
+    var head = el("div", "daily-mini-head");
+    head.appendChild(el("h3", null, "今日の新しい単語"));
+    head.appendChild(el("strong", null, count + " / " + preferences.dailyGoal));
+    box.appendChild(head);
+    var bar = el("div", "meter");
+    var fill = el("span");
+    fill.style.width = Math.min(100, count / preferences.dailyGoal * 100) + "%";
+    bar.appendChild(fill);
+    box.appendChild(bar);
+    var due = wrongWords().length;
+    if (due) {
+      var button = el("button", "daily-mini-review", "今日の復習 " + due + "語");
+      button.type = "button";
+      button.addEventListener("click", function () { beginReview(wrongWords()); });
+      box.appendChild(button);
+    }
+    return box;
+  }
+
   function refreshDaily() {
     var box = app.querySelector(".daily-card");
     if (box) box.replaceWith(renderDaily());
-  }
-
-  function settingsStatus() {
-    return preferences.speed.toFixed(2).replace(/0$/, "").replace(/\.$/, "") + "× · " +
-      (preferences.showPinyin ? "ピンイン表示" : "ピンイン非表示") + " · " +
-      (preferences.showJapanese ? "日本語表示" : "日本語非表示") +
-      (preferences.fontScale !== 1 ? " · 文字 " + Math.round(preferences.fontScale * 100) + "%" : "");
+    var mini = app.querySelector(".daily-mini");
+    if (mini) mini.replaceWith(renderDailyMini());
   }
 
   function applyPreferences() {
     app.classList.toggle("hide-pinyin", !preferences.showPinyin);
     app.classList.toggle("hide-japanese", !preferences.showJapanese);
-    // Sizes in the stylesheet are in rem, so scaling the root scales the page text.
+    // 文字の大きさは rem で決めているので、ここを変えるとページ全体の文字が変わります。
     document.documentElement.style.fontSize = preferences.fontScale === 1 ? "" : (preferences.fontScale * 100) + "%";
-    var status = app.querySelector("[data-settings-status]");
-    if (status) status.textContent = settingsStatus();
-  }
-
-  function el(tag, className, text) {
-    var node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text != null) node.textContent = text;
-    return node;
   }
 
   function words() {
@@ -608,7 +617,12 @@
 
   function refreshRecording() {
     var current = app.querySelector("[data-role='recording']");
-    if (current) current.replaceWith(renderRecording());
+    if (!current) return;
+    var focused = current.contains(document.activeElement) ? document.activeElement.getAttribute("data-player-control") : null;
+    var next = renderRecording();
+    current.replaceWith(next);
+    var target = focused && next.querySelector('[data-player-control="' + focused + '"]');
+    if (target) target.focus({ preventScroll: true });
   }
 
   function playEntry(entry) {
@@ -618,82 +632,33 @@
     playback.play(entry);
   }
 
+  function startBatchAudio(entries) {
+    audioError = "";
+    playback.start(entries.filter(function (entry) { return !!entry.audio; }), { repeat: preferences.repeat, gap: preferences.gap, speed: preferences.speed });
+  }
+
   function refreshQueue() {
-    if (!playback) return;
-    var state = playback.state();
-    var status = app.querySelector(".queue-status");
-    if (status) status.textContent = audioError || (state.batch ? (state.index + 1) + " / " + state.total + " · " + state.entry.hanzi + " · " + (state.paused ? "一時停止" : state.playing ? "再生中" : "発音してみましょう") : "音声がある単語を順番に再生します。");
-    [["pause", !state.batch], ["prev", !state.batch || state.index === 0], ["next", !state.batch]].forEach(function (item) {
-      var button = app.querySelector('[data-audio-' + item[0] + ']');
-      if (button) button.disabled = item[1];
-    });
-    var pause = app.querySelector("[data-audio-pause]");
-    if (pause) pause.textContent = state.paused ? "続ける" : "一時停止";
+    refreshRecording();
   }
 
-  function renderAudioQueue(getEntries) {
-    var box = el("details", "audio-queue");
-    box.open = audioQueueOpen;
-    box.addEventListener("toggle", function () { audioQueueOpen = box.open; });
-    box.appendChild(el("summary", null, "まとめて聞く"));
-    var settings = el("div", "queue-settings");
-    [["repeat", "繰り返し", [1, 2]], ["gap", "発音する間隔", [0, 1, 2, 3]]].forEach(function (item) {
-      var label = el("label");
-      label.appendChild(el("span", null, item[1]));
-      var select = el("select");
-      select.setAttribute("data-audio-" + item[0], "");
-      item[2].forEach(function (value) { var option = el("option", null, value + (item[0] === "repeat" ? " 回" : " 秒")); option.value = String(value); select.appendChild(option); });
-      select.value = String(preferences[item[0]]);
-      select.addEventListener("change", function () { preferences[item[0]] = Number(select.value); savePreferences(); stopAudio(); });
-      label.appendChild(select);
-      settings.appendChild(label);
-    });
-    box.appendChild(settings);
-    var controls = el("div", "queue-controls");
-    [["play-batch", "このグループを聞く", function () { audioError = ""; playback.start(getEntries().filter(function (entry) { return !!entry.audio; }), { repeat: preferences.repeat, gap: preferences.gap, speed: preferences.speed }); }],
-      ["audio-prev", "前の単語", function () { playback.previous(); }],
-      ["audio-pause", "一時停止", function () { if (playback.state().paused) playback.resume(); else playback.pause(); }],
-      ["audio-next", "次の単語", function () { playback.next(); }]].forEach(function (item) {
-      var button = el("button", "secondary-button", item[1]);
-      button.type = "button";
-      button.setAttribute("data-" + item[0], "");
-      button.disabled = item[0] !== "play-batch";
-      button.addEventListener("click", item[2]);
-      controls.appendChild(button);
-    });
-    box.appendChild(controls);
-    var status = el("p", "queue-status", "音声がある単語を順番に再生します。");
-    status.setAttribute("role", "status");
-    box.appendChild(status);
-    return box;
-  }
-
-  function listenButton(entry) {
+  function listenButton(entry, asWord) {
     var hanzi = entry.hanzi;
-    var button = el("button", "listen");
+    var button = el("button", asWord ? "listen word-head" : "listen");
     button.type = "button";
-    button.disabled = !entry.audio;
-    if (!entry.audio) button.title = "音声は準備中です";
     button.setAttribute("data-audio", hanzi);
     button.setAttribute("data-audio-id", String(entry.id));
     button.setAttribute("aria-pressed", "false");
+    if (!entry.audio) { button.disabled = true; button.title = "音声は準備中です"; }
     button.setAttribute("aria-label", hanzi + (entry.audioText ? " の例「" + entry.audioText + "」を聞く" : " を聞く"));
-    var icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    icon.setAttribute("viewBox", "0 0 24 24");
-    icon.setAttribute("aria-hidden", "true");
-    var speaker = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    speaker.setAttribute("d", "M4 9h3l5-4v14l-5-4H4V9Z");
-    speaker.setAttribute("fill", "currentColor");
-    icon.appendChild(speaker);
-    var waves = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    waves.setAttribute("d", "M16 8a6 6 0 0 1 0 8m2.5-11a10 10 0 0 1 0 14");
-    waves.setAttribute("fill", "none");
-    waves.setAttribute("stroke", "currentColor");
-    waves.setAttribute("stroke-width", "1.8");
-    waves.setAttribute("stroke-linecap", "round");
-    icon.appendChild(waves);
-    button.appendChild(icon);
-    button.appendChild(el("span", "sr-only", "聞く"));
+    if (asWord) {
+      button.appendChild(el("span", "pinyin", entry.pinyin));
+      var text = el("span", "hanzi", hanzi);
+      text.lang = "zh-CN";
+      button.appendChild(text);
+    } else {
+      button.appendChild(icon("speaker"));
+      button.appendChild(el("span", "listen-label", "聞く"));
+    }
     button.addEventListener("click", function () {
       playEntry(entry);
     });
@@ -716,69 +681,146 @@
 
   function render() {
     stopAudio();
+    var practicing = validMode(view);
     app.textContent = "";
-    app.appendChild(renderMasthead());
-    var layout = el("div", "study-layout");
-    var sidebar = el("aside", "study-sidebar");
-    sidebar.setAttribute("aria-label", "学習メニュー");
-    sidebar.appendChild(el("p", "sidebar-title", "学ぶ級"));
-    sidebar.appendChild(renderLevels());
-    sidebar.appendChild(renderSections());
-    sidebar.appendChild(renderSettings());
-    sidebar.appendChild(renderDaily());
-    if (offerResume) sidebar.appendChild(renderResume());
-    sidebar.appendChild(renderReviewControls());
-    layout.appendChild(sidebar);
-    var content = el("div", "study-content");
-    content.appendChild(renderRecording());
-    if (validMode(view)) content.appendChild(renderViews());
+    app.className = "app is-" + (practicing ? "practice" : view);
+    if (!practicing) app.appendChild(renderTopbar());
+    app.appendChild(renderSheet());
+    var content = el("main", "study-content");
     var pages = { list: renderList, gacha: renderGacha, kanji: views.renderKanji, grammar: views.renderGrammar };
     content.appendChild((pages[view] || renderPractice)(level));
-    layout.appendChild(content);
-    app.appendChild(layout);
+    app.appendChild(content);
+    app.appendChild(renderRecording());
     applyPreferences();
     setNavigation();
     saveProgress();
-    autoplayListening();
+    ui.measure(app);
+    if (settingsOpen) openSheet();
     window.HSK_PAGE = {
       level: level,
       view: view,
       question: currentQuestion,
       vocab: vocab
     };
+    autoplayListening();
   }
 
-  function renderMasthead() {
-    var head = el("header", "masthead");
-    var seal = el("span", "brand-seal", "汉");
-    seal.lang = "zh-CN";
-    seal.setAttribute("aria-hidden", "true");
-    head.appendChild(seal);
-    var copy = el("div", "masthead-copy");
-    copy.appendChild(el("p", "eyebrow", "HSK 3.0 · 新版考試大綱 · 1–9級"));
-    copy.appendChild(el("h1", null, "ことばを、ひとつずつ。"));
-    copy.appendChild(el("p", null, "単語・漢字・文法を、見て、聞いて、確かめる。自分のペースで中国語を学ぼう。"));
-    head.appendChild(copy);
-    var note = el("div", "masthead-note");
-    note.appendChild(el("strong", null, vocab.length.toLocaleString("ja-JP")));
-    note.appendChild(el("span", null, "語 · 漢字 " + knownChars.size.toLocaleString("ja-JP") + " 字 · 文法 " + window.HSK_GRAMMAR.length + " 項目"));
-    var mockQuick = el("a", "masthead-mock-link", "公式様巻・模擬試験 ↗");
-    mockQuick.href = "mock/index.html#hsk" + (level === 7 ? "79" : String(level));
-    note.appendChild(mockQuick);
-    head.appendChild(note);
-    return head;
+  function stickyBottom() {
+    return [".topbar", ".group-bar", ".practice-head"].reduce(function (edge, name) {
+      var node = app.querySelector(name);
+      return node && getComputedStyle(node).position === "sticky" ? Math.max(edge, node.getBoundingClientRect().bottom) : edge;
+    }, 0);
+  }
+
+  function renderTopbar() {
+    var actions = [];
+    var finds = { list: "単語を探す", kanji: "何級の字か調べる", grammar: "文法項目を探す" };
+    if (finds[view]) {
+      var find = iconButton("icon-button search-toggle", "search", finds[view]);
+      find.setAttribute("data-search-toggle", "");
+      find.addEventListener("click", function () {
+        var bar = app.querySelector(".topbar");
+        var open = bar.classList.toggle("is-searching");
+        ui.measure(app);
+        var input = bar.querySelector(".search");
+        if (open && input) input.focus();
+      });
+      actions.push(find);
+    }
+    actions.push(ui.settingsButton(openSheet));
+    var nav = ui.sections([
+      { label: "単語", icon: "list", active: view === "list", choose: function () { openSection("list"); }, hooks: { "data-section": "list", "data-view": "list" } },
+      { label: "練習", icon: "practice", choose: function () { openSection("practice"); }, hooks: { "data-section": "practice" } },
+      { label: "漢字", letter: "漢", active: view === "kanji", choose: function () { openSection("kanji"); }, hooks: { "data-section": "kanji" } },
+      { label: "文法", icon: "grammar", active: view === "grammar", choose: function () { openSection("grammar"); }, hooks: { "data-section": "grammar" } },
+      { label: "様巻", icon: "exam", href: "exam/index.html?paper=" + (level >= 7 ? "S79" : "S" + level) + "#home", hooks: { "data-section": "exam", "data-exam-link": "" } },
+      { label: "ガチャ", icon: "coin", active: view === "gacha", choose: function () { openSection("gacha"); }, hooks: { "data-section": "gacha" } }
+    ]);
+    return ui.topbar({
+      root: app,
+      title: "HSK 3.0",
+      levelLabel: "HSK 3.0・" + levelName(level) + "級",
+      levels: [1, 2, 3, 4, 5, 6, 7].map(function (n) {
+        return { key: n, label: levelName(n) + "級", count: window.HSK.wordsForLevel(vocab, n).length.toLocaleString("ja-JP") + "語", active: n === level, choose: function () { chooseLevel(n); } };
+      }),
+      sections: nav,
+      actions: actions
+    });
+  }
+
+  function openSection(name) {
+    dismissResume();
+    saveProgress();
+    if (validMode(view)) lastPracticeView = view;
+    view = name === "practice" ? lastPracticeView : name;
+    if (validMode(view)) activateRound();
+    render();
+    focusContent();
+  }
+
+  function chooseLevel(next) {
+    dismissResume();
+    saveProgress();
+    level = next;
+    if (!preferences.pinyinChosen) preferences.showPinyin = level <= 2;
+    render();
+    focusContent();
+  }
+
+  function walletChip() {
+    var button = el("button", "wallet-chip");
+    button.type = "button";
+    button.setAttribute("data-section", "gacha");
+    button.setAttribute("aria-label", "コイン " + progress.gacha.coins + "枚。単語ガチャを開く");
+    button.appendChild(icon("coin"));
+    button.appendChild(el("span", null, String(progress.gacha.coins)));
+    button.addEventListener("click", function () { openSection("gacha"); });
+    return button;
+  }
+
+  function paintTrack(track) {
+    track.setAttribute("aria-valuenow", String(answers.length));
+    track.textContent = "";
+    var single = round.length > 30;
+    track.classList.toggle("is-bar", single);
+    if (single) {
+      var fill = el("span", "is-right");
+      fill.style.width = answers.length / round.length * 100 + "%";
+      track.appendChild(fill);
+      return;
+    }
+    round.forEach(function (item, index) {
+      track.appendChild(el("span", index < answers.length ? (window.HSK.scoreChoice(item, answers[index]) ? "is-right" : "is-wrong") : null));
+    });
   }
 
   function renderRecording() {
-    var box = el("section", nowPlaying ? "recording is-playing" : "recording");
+    var state = playback.state();
+    var box = el("section", nowPlaying ? "recording is-playing" : audioError ? "recording is-error" : "recording");
     box.setAttribute("data-role", "recording");
-    box.appendChild(el("h2", null, "音声"));
-    var status = el("p", null, audioError || (nowPlaying ? (playback.state().paused ? "一時停止：" : playback.state().playing ? "再生中：" : "発音してみましょう：") + nowPlaying : "単語や中国語のカードをタップで再生・停止。全 " + vocab.length.toLocaleString("ja-JP") + " 語に音声があります（合成音声）。"));
+    box.setAttribute("aria-label", "音声");
+    box.appendChild(icon("speaker"));
+    var name = view === "listen" && !roundComplete && !answered && round.length ? "問題の音声" : nowPlaying;
+    var status = el("p", null, audioError || (nowPlaying ? (state.paused ? "一時停止：" : state.playing ? "再生中：" : "発音してみましょう：") + name : ""));
     status.setAttribute("role", "status");
+    if (nowPlaying && state.batch) status.appendChild(el("span", "queue-status", (state.index + 1) + " / " + state.total));
     box.appendChild(status);
-    var button = el("button", null, "停止");
+    function control(name, iconName, label, action) {
+      var button = iconButton("player-button", iconName, label);
+      button.setAttribute("data-player-control", name);
+      button.setAttribute("data-audio-" + name, "");
+      button.addEventListener("click", action);
+      box.appendChild(button);
+      return button;
+    }
+    if (nowPlaying && state.batch) {
+      control("prev", "previous", "前の単語", function () { playback.previous(); }).disabled = state.index === 0;
+      control("pause", state.paused ? "play" : "pause", state.paused ? "続ける" : "一時停止", function () { if (playback.state().paused) playback.resume(); else playback.pause(); });
+      control("next", "next", "次の単語", function () { playback.next(); });
+    }
+    var button = el("button", "player-stop", audioError && !nowPlaying ? "閉じる" : "停止");
     button.type = "button";
-    button.disabled = !nowPlaying;
+    button.setAttribute("data-player-control", "stop");
     button.setAttribute("data-stop-audio", "");
     button.addEventListener("click", function () {
       stopAudio();
@@ -789,163 +831,61 @@
     return box;
   }
 
-  function renderLevels() {
-    var bar = el("div", "levels");
-    bar.setAttribute("role", "group");
-    bar.setAttribute("aria-label", "級");
-    var n;
-    for (n = 1; n <= 7; n += 1) {
-      var button = el("button");
-      button.appendChild(el("strong", null, "HSK " + levelName(n)));
-      button.appendChild(el("span", "level-count", window.HSK.wordsForLevel(vocab, n).length + " 語"));
-      button.type = "button";
-      button.setAttribute("data-level", String(n));
-      button.setAttribute("aria-pressed", n === level ? "true" : "false");
-      button.addEventListener("click", onLevel(n));
-      bar.appendChild(button);
-    }
-    return bar;
-  }
-
-  function onLevel(next) {
-    return function () {
-      if (level === next) return;
-      dismissResume();
-      saveProgress();
-      level = next;
-      if (!preferences.pinyinChosen) preferences.showPinyin = level <= 2;
-      if (validMode(view)) activateRound();
-      render();
-      focusContent();
-    };
-  }
-
-  function renderSections() {
-    var bar = el("nav", "sections");
-    bar.setAttribute("aria-label", "学習エリア");
-    [["list", "単語", "見て・聞いて覚える"], ["practice", "練習", "問題で確かめる"],
-      ["kanji", "漢字", "読める字・書ける字"], ["grammar", "文法", "大綱の文法項目"],
-      ["gacha", "単語ガチャ", "練習でコインを集める"]].forEach(function (item) {
-      var active = item[0] === "practice" ? validMode(view) : view === item[0];
-      var button = el("button", "section-button");
-      button.type = "button";
-      button.setAttribute("data-section", item[0]);
-      if (item[0] === "list") button.setAttribute("data-view", "list");
-      button.setAttribute("aria-pressed", active ? "true" : "false");
-      button.appendChild(el("strong", null, item[1]));
-      button.appendChild(el("span", null, item[2]));
-      button.addEventListener("click", function () {
-        if (active) return;
-        dismissResume();
-        saveProgress();
-        if (validMode(view)) lastPracticeView = view;
-        if (item[0] === "practice") {
-          view = lastPracticeView;
-          activateRound();
-        } else view = item[0];
-        render();
-        focusContent();
-      });
-      bar.appendChild(button);
-    });
-    var mockLink = el("a", "section-button section-mock-link");
-    mockLink.href = "mock/index.html#hsk" + (level === 7 ? "79" : String(level));
-    mockLink.setAttribute("data-section", "mock");
-    mockLink.appendChild(el("strong", null, "様巻・模擬試験"));
-    mockLink.appendChild(el("span", null, "公式1–9級・口語 音声解説つき"));
-    bar.appendChild(mockLink);
-    // サンプル問題演習（exam/）への入口。今の級のサンプル問題を開きます。
-    var exam = el("a", "section-button exam-link");
-    exam.href = "exam/index.html?paper=" + (level >= 7 ? "S79" : "S" + level) + "#home";
-    exam.setAttribute("data-exam-link", "");
-    exam.appendChild(el("strong", null, "サンプル問題演習"));
-    exam.appendChild(el("span", null, "1問ずつ・日本語の解説つき"));
-    bar.appendChild(exam);
-    return bar;
-  }
-
   function renderSettings() {
-    var details = el("details", "study-settings");
-    details.open = settingsOpen;
-    details.addEventListener("toggle", function () { settingsOpen = details.open; });
-    var summary = el("summary", "settings-summary");
-    summary.appendChild(el("strong", null, "学習設定"));
-    var status = el("span", "settings-status", settingsStatus());
-    status.setAttribute("data-settings-status", "");
-    summary.appendChild(status);
-    details.appendChild(summary);
-    var grid = el("div", "settings-grid");
-    var speedLabel = el("label", "setting-field");
-    speedLabel.appendChild(el("span", "setting-name", "再生速度"));
-    var speed = el("select", "speed-select");
-    speed.setAttribute("aria-label", "再生速度");
-    SPEEDS.forEach(function (value) {
-      var option = el("option", null, value + "×");
-      option.value = String(value);
-      speed.appendChild(option);
-    });
-    speed.value = String(preferences.speed);
+    var box = el("section", "settings-group");
+    box.appendChild(el("h3", null, "表示と音声"));
+    var speed = choiceRow("速さ", "data-speed", SPEEDS.map(function (value) { return [value, value.toFixed(2).replace(/0$/, "")]; }), preferences.speed);
     speed.addEventListener("change", function () {
       preferences.speed = Number(speed.value);
       playback.setSpeed(preferences.speed);
       savePreferences();
-      applyPreferences();
     });
-    speedLabel.appendChild(speed);
-    grid.appendChild(speedLabel);
-    var fontField = el("div", "setting-field font-size-field");
-    fontField.appendChild(el("span", "setting-name", "文字サイズ"));
-    var fontControls = el("div", "font-size-controls");
-    fontControls.setAttribute("role", "group");
-    fontControls.setAttribute("aria-label", "文字サイズ");
-    var smaller = el("button", "secondary-button", "A−");
-    var current = el("output", "font-size-value", Math.round(preferences.fontScale * 100) + "%");
-    var larger = el("button", "secondary-button", "A＋");
-    function paintFont() {
-      var index = FONT_SCALES.indexOf(preferences.fontScale);
-      smaller.disabled = index <= 0;
-      larger.disabled = index >= FONT_SCALES.length - 1;
-      current.textContent = Math.round(preferences.fontScale * 100) + "%";
-    }
-    [[smaller, -1, "文字を小さくする", "data-font-smaller"], [larger, 1, "文字を大きくする", "data-font-larger"]].forEach(function (item) {
-      item[0].type = "button";
-      item[0].setAttribute("aria-label", item[2]);
-      item[0].setAttribute(item[3], "");
-      item[0].addEventListener("click", function () {
-        var index = FONT_SCALES.indexOf(preferences.fontScale) + item[1];
-        if (index < 0 || index >= FONT_SCALES.length) return;
-        preferences.fontScale = FONT_SCALES[index];
-        savePreferences();
-        applyPreferences();
-        paintFont();
-      });
-    });
-    fontControls.appendChild(smaller);
-    fontControls.appendChild(current);
-    fontControls.appendChild(larger);
-    fontField.appendChild(fontControls);
-    paintFont();
-    grid.appendChild(fontField);
-    [["showPinyin", "ピンインを表示"], ["showJapanese", "日本語訳を表示"]].forEach(function (setting) {
-      var label = el("label", "setting-toggle");
-      var input = el("input");
-      input.type = "checkbox";
-      input.checked = preferences[setting[0]];
-      input.setAttribute("data-setting", setting[0]);
-      input.addEventListener("change", function () {
-        preferences[setting[0]] = input.checked;
+    box.appendChild(speed);
+    [["showPinyin", "ピンイン"], ["showJapanese", "日本語"]].forEach(function (setting) {
+      var row = choiceRow(setting[1], "data-setting-row", [["on", "見せる"], ["off", "かくす"]], preferences[setting[0]] ? "on" : "off");
+      row.setAttribute("data-setting", setting[0]);
+      row.addEventListener("change", function () {
+        preferences[setting[0]] = row.value === "on";
         if (setting[0] === "showPinyin") preferences.pinyinChosen = true;
         savePreferences();
         applyPreferences();
       });
-      label.appendChild(input);
-      label.appendChild(el("span", null, setting[1]));
-      grid.appendChild(label);
+      box.appendChild(row);
     });
-    details.appendChild(grid);
-    details.appendChild(el("p", "settings-note", "問題に必要な文字と選択肢は常に表示されます。"));
-    details.appendChild(renderBackup());
-    return details;
+    box.appendChild(el("p", "settings-note", "練習の問題文と選択肢は、いつも表示されます。"));
+    var font = choiceRow("文字の大きさ", "data-font-scale", FONT_SCALES.map(function (value) { return [value, Math.round(value * 100) + "%"]; }), preferences.fontScale);
+    font.addEventListener("change", function () {
+      preferences.fontScale = Number(font.value);
+      savePreferences();
+      applyPreferences();
+      ui.measure(app);
+    });
+    box.appendChild(font);
+    var count = choiceRow("練習の問題数", "data-round-size", QUESTION_COUNTS.map(function (value) { return [value, value === "all" ? "全部" : value + "問"]; }), preferences.questionCount);
+    count.addEventListener("change", function () {
+      preferences.questionCount = count.value === "all" ? "all" : Number(count.value);
+      savePreferences();
+      var actions = app.querySelector(".practice-actions");
+      if (actions) actions.replaceWith(renderPracticeActions());
+    });
+    box.appendChild(count);
+    box.appendChild(el("p", "settings-note", "問題数は、次に始める練習から変わります。"));
+    return box;
+  }
+
+  function renderSheet() {
+    var sheet = ui.sheet(function () { settingsOpen = false; });
+    sheet.body.appendChild(renderDaily());
+    sheet.body.appendChild(renderReviewControls());
+    sheet.body.appendChild(renderSettings());
+    sheet.body.appendChild(el("section", "settings-group sheet-list-tools"));
+    sheet.body.appendChild(renderBackup());
+    return sheet;
+  }
+
+  function openSheet() {
+    settingsOpen = true;
+    ui.openSheet(app.querySelector(".sheet"));
   }
 
   function renderViews() {
@@ -953,14 +893,15 @@
     bar.setAttribute("role", "group");
     bar.setAttribute("aria-label", "練習の種類");
     var items = [
-      ["gloss", "意味を選ぶ"],
-      ["hanzi", "中国語を選ぶ"],
-      ["pinyin", "ピンインを選ぶ"],
-      ["listen", "音声で選ぶ"]
+      ["gloss", "意味"],
+      ["hanzi", "中国語"],
+      ["pinyin", "ピンイン"],
+      ["listen", "音声"]
     ];
     items.forEach(function (item) {
       if (item[0] === "listen" && practiceKind === "card" && !window.HSK.listenable(entriesById.get(reviewIds[0]))) return;
       var button = el("button", null, item[1]);
+      button.appendChild(el("span", "views-rest", item[0] === "listen" ? "で選ぶ" : "を選ぶ"));
       button.type = "button";
       button.setAttribute("data-view", item[0]);
       button.setAttribute("aria-pressed", view === item[0] ? "true" : "false");
@@ -1131,88 +1072,94 @@
     var visible = [];
     var source = [];
     var pageNumber = position.batch;
-    var heading = el("div", "list-heading");
-    var title = el("div");
-    title.appendChild(el("p", "eyebrow", "単語を学ぶ"));
-    title.appendChild(el("h2", null, "HSK " + levelName(level)));
-    heading.appendChild(title);
-    var count = el("p", "meta count-badge");
+
+    // いま見ている20語。スマートフォンでは上の帯の続きとして固定します。
+    var group = el("div", "group-bar");
+    var previous = iconButton("group-step", "left", "前の20語");
+    previous.setAttribute("data-batch-prev", "");
+    group.appendChild(previous);
+    var info = el("div", "group-info");
+    var heading = el("h2");
+    heading.appendChild(el("span", "sr-only", "HSK " + levelName(level) + "級 "));
+    var batchStatus = el("span", "batch-status");
+    heading.appendChild(batchStatus);
+    var total = el("span", "group-total");
+    total.appendChild(document.createTextNode(" / "));
     var shown = el("span", null, String(listWords.length));
     shown.setAttribute("data-current-level", String(level));
-    count.appendChild(shown);
-    count.appendChild(document.createTextNode(" 語"));
-    heading.appendChild(count);
-    panel.appendChild(heading);
-    var toolbar = el("div", "list-toolbar");
+    total.appendChild(shown);
+    total.appendChild(document.createTextNode("語"));
+    heading.appendChild(total);
+    info.appendChild(heading);
+    var learnedCount = el("p", "learned-count");
+    learnedCount.setAttribute("role", "status");
+    info.appendChild(learnedCount);
+    group.appendChild(info);
+    var nextBatch = iconButton("group-step", "right", "次の20語");
+    nextBatch.setAttribute("data-batch-next", "");
+    group.appendChild(nextBatch);
+    var queue = el("button", "play-all");
+    queue.type = "button";
+    queue.setAttribute("data-play-batch", "");
+    queue.appendChild(icon("play"));
+    queue.appendChild(el("span", null, "まとめて聞く"));
+    queue.addEventListener("click", function () { startBatchAudio(visible.slice()); });
+    group.appendChild(queue);
+    panel.appendChild(group);
+
     var searchWrap = el("div", "search-wrap");
+    searchWrap.appendChild(icon("search"));
     var search = el("input", "search");
     search.type = "search";
     search.value = searchQueries[level] || "";
     search.autocomplete = "off";
     search.spellcheck = false;
-    search.placeholder = "中国語・ピンイン・意味で探す";
+    search.placeholder = "中国語・ピンイン・意味";
     search.setAttribute("aria-label", "単語を探す");
     searchWrap.appendChild(search);
-    var clear = el("button", "search-clear", "×");
-    clear.type = "button";
+    var clear = iconButton("search-clear", "close", "検索をクリア");
     clear.hidden = !search.value;
-    clear.setAttribute("aria-label", "検索をクリア");
     searchWrap.appendChild(clear);
-    toolbar.appendChild(searchWrap);
-    panel.appendChild(toolbar);
-    var options = el("div", "list-options");
-    var tools = el("details", "list-tools");
-    tools.open = listToolsOpen;
-    tools.addEventListener("toggle", function () { listToolsOpen = tools.open; });
-    tools.appendChild(el("summary", null, "並び順・絞り込み"));
-    var orderBar = el("div", "list-order");
-    var orderLabel = el("label", "order-field");
-    orderLabel.appendChild(el("span", null, "表示順"));
-    var orderSelect = el("select", "word-order");
-    orderSelect.setAttribute("data-word-order", "");
-    [["pinyin", "ピンイン順"], ["random", "ランダム順"]].forEach(function (item) { var option = el("option", null, item[1]); option.value = item[0]; orderSelect.appendChild(option); });
-    orderSelect.value = preferences.wordOrder;
-    orderLabel.appendChild(orderSelect);
-    orderBar.appendChild(orderLabel);
-    var shuffle = el("button", "shuffle-words", "再シャッフル");
+    app.querySelector(".topbar-search").appendChild(searchWrap);
+    if (search.value) app.querySelector(".topbar").classList.add("is-searching");
+
+    var tools = app.querySelector(".sheet-list-tools");
+    tools.appendChild(el("h3", null, "単語一覧"));
+    var orderSelect = choiceRow("ならび順", "data-word-order", [["pinyin", "ピンイン順"], ["random", "ランダム"]], preferences.wordOrder);
+    tools.appendChild(orderSelect);
+    var shuffle = el("button", "secondary-button shuffle-words", "もう一度ならべかえる");
     shuffle.type = "button";
     shuffle.setAttribute("data-shuffle", "");
     shuffle.setAttribute("aria-label", "単語の順番をもう一度シャッフル");
     shuffle.hidden = preferences.wordOrder !== "random";
-    orderBar.appendChild(shuffle);
-    tools.appendChild(orderBar);
-    var filters = el("div", "list-filters");
-    function selection(name, hook, choices, value) {
-      var label = el("label");
-      label.appendChild(el("span", null, name));
-      var select = el("select");
-      select.setAttribute(hook, "");
-      choices.forEach(function (item) { var option = el("option", null, item[1]); option.value = item[0]; select.appendChild(option); });
-      select.value = value;
-      label.appendChild(select);
-      filters.appendChild(label);
-      return select;
-    }
-    var learnedFilter = selection("学習状態", "data-learned-filter", [["all", "すべて"], ["new", "未学習"], ["learned", "学習済み"]], filter);
-    var scope = selection("検索する範囲", "data-search-scope", [["current", "この級"], ["all", "すべての級"]], searchScopes[level] || "current");
-    tools.appendChild(filters);
-    options.appendChild(tools);
-    var queue = renderAudioQueue(function () { return visible.slice(); });
-    options.appendChild(queue);
-    panel.appendChild(options);
+    tools.appendChild(shuffle);
+    var learnedFilter = choiceRow("見る単語", "data-learned-filter", [["all", "すべて"], ["new", "未学習"], ["learned", "覚えた"]], filter);
+    tools.appendChild(learnedFilter);
+    var scope = choiceRow("検索の範囲", "data-search-scope", [["current", "この級"], ["all", "すべての級"]], searchScopes[level] || "current");
+    tools.appendChild(scope);
+    var repeat = choiceRow("くり返し", "data-audio-repeat", [[1, "1回"], [2, "2回"]], preferences.repeat);
+    repeat.addEventListener("change", function () { preferences.repeat = Number(repeat.value); savePreferences(); stopAudio(); });
+    tools.appendChild(repeat);
+    var gap = choiceRow("間をあける", "data-audio-gap", [[0, "0秒"], [1, "1秒"], [2, "2秒"], [3, "3秒"]], preferences.gap);
+    gap.addEventListener("change", function () { preferences.gap = Number(gap.value); savePreferences(); stopAudio(); });
+    tools.appendChild(gap);
+    tools.appendChild(el("p", "settings-note", "くり返しと間は「まとめて聞く」で使います。"));
+
+    var main = el("div", "list-main");
     var status = el("p", "search-status");
     status.setAttribute("role", "status");
-    panel.appendChild(status);
+    main.appendChild(status);
+    if (offerResume) main.appendChild(renderResume());
     var tip = el("div", "first-use-note");
-    tip.hidden = progress.tipSeen;
-    tip.appendChild(el("p", null, "単語をタップで音声。○で学習済み、✓でもう一度取り消せます。"));
+    tip.hidden = progress.tipSeen || offerResume;
+    tip.appendChild(el("p", null, "単語をタップすると音声が流れます。覚えたら ○ を押しましょう。"));
     var dismiss = el("button", "secondary-button", "わかった");
     dismiss.type = "button";
     dismiss.addEventListener("click", function () { progress.tipSeen = true; tip.hidden = true; saveProgress(); });
     tip.appendChild(dismiss);
-    panel.appendChild(tip);
+    main.appendChild(tip);
     var list = el("ul", "words");
-    panel.appendChild(list);
+    main.appendChild(list);
     var empty = el("div", "empty-state");
     var emptyTitle = el("strong");
     var emptyText = el("p");
@@ -1229,15 +1176,9 @@
     resetFilter.type = "button";
     resetFilter.addEventListener("click", function () { filter = "all"; learnedFilter.value = filter; listFilters[level] = filter; draw(search.value); });
     empty.appendChild(resetFilter);
-    panel.appendChild(empty);
-    var batchProgress = el("div", "batch-progress");
-    var learnedCount = el("p", "learned-count");
-    learnedCount.setAttribute("role", "status");
-    var batchMeter = el("progress");
-    batchMeter.setAttribute("aria-label", "このグループの学習進捗");
-    batchProgress.appendChild(learnedCount);
-    batchProgress.appendChild(batchMeter);
-    panel.appendChild(batchProgress);
+    main.appendChild(empty);
+    panel.appendChild(main);
+
     var batchActions = el("div", "batch-actions");
     var practice = el("button", "next");
     practice.type = "button";
@@ -1247,28 +1188,16 @@
       beginBatch(visible, { nextId: next ? next.id : null, firstId: visible[0].id, filter: filter });
     });
     batchActions.appendChild(practice);
+    var further = el("button", "secondary-button next-group", "次の20語へ");
+    further.type = "button";
+    further.addEventListener("click", function () { changeBatch(1); });
+    batchActions.appendChild(further);
     panel.appendChild(batchActions);
-    var batches = el("div", "batch-controls");
-    var previous = el("button", "secondary-button", "前の20語");
-    previous.type = "button";
-    previous.setAttribute("data-batch-prev", "");
-    var batchStatus = el("span", "batch-status");
-    var nextBatch = el("button", "secondary-button", "次の20語");
-    nextBatch.type = "button";
-    nextBatch.setAttribute("data-batch-next", "");
-    batches.appendChild(previous);
-    batches.appendChild(batchStatus);
-    batches.appendChild(nextBatch);
-    panel.appendChild(batches);
+    panel.appendChild(renderDailyMini());
 
     function updateLearned() {
       var number = visible.filter(function (entry) { return progress.learnedIds.indexOf(entry.id) !== -1; }).length;
-      batchProgress.hidden = !visible.length;
-      batchMeter.max = Math.max(1, visible.length);
-      batchMeter.value = number;
-      learnedCount.textContent = (search.value.trim() ? "検索結果" : "このグループ") + "：学習済み " + number + " / " + visible.length + " 語";
-      if (!search.value.trim()) status.textContent = source.length ? (pageNumber * batchSize + 1) + "–" + Math.min((pageNumber + 1) * batchSize, source.length) + " / " + source.length + " 語 · 学習済み " + number + "/" + visible.length : "該当する単語はありません";
-      if (!search.value.trim() && visible.length && number === visible.length) learnedCount.textContent += " · このグループを学習しました！";
+      learnedCount.textContent = visible.length && number === visible.length ? "全部覚えました！" : "覚えた " + number + " / " + visible.length;
     }
 
     function draw(query) {
@@ -1283,15 +1212,19 @@
       pageNumber = Math.min(pageNumber, Math.max(0, Math.ceil(source.length / batchSize) - 1));
       if (!needle && filter !== "all") filteredPages[level + ":" + filter] = pageNumber;
       visible = needle ? source : source.slice(pageNumber * batchSize, (pageNumber + 1) * batchSize);
-      batches.hidden = !!needle || !source.length;
+      var paged = !needle && source.length > 0;
+      previous.hidden = nextBatch.hidden = !paged;
       previous.disabled = pageNumber === 0;
       nextBatch.disabled = (pageNumber + 1) * batchSize >= source.length;
-      batchStatus.textContent = (pageNumber * batchSize + 1) + "–" + Math.min((pageNumber + 1) * batchSize, source.length) + " / " + source.length;
-      batchActions.hidden = !!needle || !visible.length;
-      practice.textContent = "この " + visible.length + " 語を練習";
-      queue.hidden = !!needle || !visible.length;
-      var batchPlay = queue.querySelector("[data-play-batch]");
-      if (batchPlay) batchPlay.disabled = !visible.some(function (entry) { return !!entry.audio; });
+      further.hidden = nextBatch.disabled;
+      batchStatus.textContent = needle ? "検索結果 " + source.length + "語"
+        : (filter === "new" ? "未学習 " : filter === "learned" ? "覚えた " : "") + (source.length ? (pageNumber * batchSize + 1) + "〜" + Math.min((pageNumber + 1) * batchSize, source.length) : "0");
+      shown.textContent = String(needle ? listWords.length : source.length);
+      total.hidden = !!needle;
+      batchActions.hidden = !paged;
+      practice.textContent = "この" + visible.length + "語を練習";
+      queue.hidden = !paged;
+      queue.disabled = !visible.some(function (entry) { return !!entry.audio; });
       updateLearned();
       var fragment = document.createDocumentFragment();
       visible.forEach(function (entry) {
@@ -1299,30 +1232,27 @@
         item.setAttribute("data-entry-id", String(entry.id));
         item.setAttribute("data-hanzi", entry.hanzi);
         item.setAttribute("data-level", String(entry.level));
+        item.appendChild(listenButton(entry, true));
         var text = el("div", "word-text");
-        var title = el("div", "word-title");
-        var hanzi = el("span", "hanzi", entry.hanzi);
-        hanzi.lang = "zh-CN";
-        title.appendChild(hanzi);
+        var meaning = el("p", "word-meaning");
+        meaning.appendChild(el("span", "gloss", entry.gloss));
         if (entry.pos) {
           var pos = el("span", "pos", entry.pos);
           pos.setAttribute("data-pos", entry.pos);
           pos.lang = "zh-CN";
-          title.appendChild(pos);
+          meaning.appendChild(pos);
         }
         if (needle && scope.value === "all") {
-          var badge = el("span", "word-level", "HSK " + levelName(entry.level));
+          var badge = el("span", "word-level", levelName(entry.level) + "級");
           badge.setAttribute("data-search-level", String(entry.level));
-          title.appendChild(badge);
+          meaning.appendChild(badge);
         }
-        text.appendChild(title);
-        text.appendChild(el("span", "pinyin", entry.pinyin));
-        text.appendChild(el("span", "gloss", entry.gloss));
-        text.appendChild(renderWordDetails(entry));
+        text.appendChild(meaning);
         var note = audioNote(entry);
         if (note) text.appendChild(el("span", "audio-note", note));
         var example = renderExample(entry);
         if (example) text.appendChild(example);
+        text.appendChild(renderWordDetails(entry));
         if (needle) {
           var from = el("button", "study-from", "ここから学ぶ");
           from.type = "button";
@@ -1340,17 +1270,15 @@
           text.appendChild(from);
         }
         item.appendChild(text);
-        var actions = el("div", "word-actions");
-        actions.appendChild(listenButton(entry));
         var learned = el("button", "word-complete");
         learned.type = "button";
         learned.setAttribute("data-mark-learned", "");
+        learned.appendChild(icon("check"));
         function labelLearned() {
           var complete = progress.learnedIds.indexOf(entry.id) !== -1;
-          learned.textContent = complete ? "✓" : "○";
           learned.setAttribute("aria-pressed", complete ? "true" : "false");
-          learned.setAttribute("aria-label", entry.hanzi + (complete ? " を未学習に戻す" : " を学習済みにする"));
-          learned.title = complete ? "学習済み" : "学習済みにする";
+          learned.setAttribute("aria-label", entry.hanzi + (complete ? " を未学習に戻す" : " を覚えたにする"));
+          learned.title = complete ? "覚えた" : "覚えたにする";
         }
         labelLearned();
         learned.addEventListener("click", function () {
@@ -1370,8 +1298,7 @@
             if (next) next.focus({ preventScroll: true });
           }
         });
-        actions.appendChild(learned);
-        item.appendChild(actions);
+        item.appendChild(learned);
         makeAudioTarget(item, entry);
         item.addEventListener("click", function (event) {
           if (!needle && filter === "all" && !event.target.closest("details")) rememberEntry(entry);
@@ -1380,12 +1307,13 @@
       });
       list.replaceChildren(fragment);
       empty.hidden = source.length > 0;
-      emptyTitle.textContent = needle ? "見つかりませんでした" : filter === "new" ? "未学習の単語はありません" : "学習済みの単語はまだありません";
-      emptyText.textContent = needle ? "声調なしのピンインや、別のことばでも探せます。" : "○を押すと学習済みとして記録できます。";
+      emptyTitle.textContent = needle ? "見つかりませんでした" : filter === "new" ? "未学習の単語はありません" : "覚えた単語はまだありません";
+      emptyText.textContent = needle ? "声調なしのピンインや、別のことばでも探せます。" : "○ を押すと、覚えた単語として記録できます。";
       reset.hidden = !needle;
       searchAll.hidden = !needle || scope.value === "all";
       resetFilter.hidden = !!needle;
-      if (needle) status.textContent = source.length + " 語が見つかりました / " + (scope.value === "all" ? "全級" : "HSK " + levelName(level));
+      status.hidden = !needle;
+      status.textContent = needle ? source.length + " 語が見つかりました / " + (scope.value === "all" ? "全級" : "HSK " + levelName(level) + "級") : "";
       markButtons();
     }
 
@@ -1462,6 +1390,30 @@
     return panel;
   }
 
+  function practiceHead(text) {
+    var head = el("header", "practice-head");
+    var row = el("div", "practice-head-row");
+    var back = iconButton("icon-button back-button", "left", "単語にもどる");
+    back.setAttribute("data-section", "list");
+    back.appendChild(el("span", "back-label", "単語にもどる"));
+    back.addEventListener("click", function () {
+      dismissResume();
+      saveProgress();
+      lastPracticeView = view;
+      view = "list";
+      render();
+      focusContent();
+    });
+    row.appendChild(back);
+    var titles = el("div", "practice-titles");
+    titles.appendChild(el("h2", null, text));
+    row.appendChild(titles);
+    row.appendChild(walletChip());
+    row.appendChild(ui.settingsButton(openSheet));
+    head.appendChild(row);
+    return head;
+  }
+
   function renderPractice() {
     if (!round.length || round[0].level !== level || round[0].mode !== view) {
       activateRound();
@@ -1470,56 +1422,54 @@
     var question = currentQuestion();
     var panel = el("section", "panel practice");
     panel.setAttribute("data-mode", view);
-    var practiceHead = el("div", "practice-head");
-    var practiceLabel = { review: "復習 · ", batch: "このグループ · ", card: "カードの復習 · " };
-    practiceHead.appendChild(el("h2", null, (practiceLabel[practiceKind] || "") + practiceTitle(view)));
-    var score = el("p", "meta score", "正解 " + correctCount + " / " + round.length);
-    practiceHead.appendChild(score);
-    panel.appendChild(practiceHead);
-    panel.appendChild(el("p", "practice-instruction", view === "gloss" ? "このことばの意味を選びましょう。" : view === "hanzi" ? "意味に合う中国語を選びましょう。" : view === "listen" ? "音声を聞いて、聞こえたことばを選びましょう。" : "正しいピンインを選びましょう。"));
-    panel.appendChild(el("p", "progress-label", "第 " + (questionIndex + 1) + " 問 / " + round.length));
+    var head = practiceHead("HSK " + levelName(level) + "級の練習");
+    var titles = head.querySelector(".practice-titles");
+    titles.appendChild(el("p", "practice-kind", practiceKind === "review" ? "復習" : practiceKind === "card" ? "カードの復習" : practiceKind === "batch" ? "このグループの" + round.length + "語" : "ランダム" + round.length + "問"));
+    var numbers = el("div", "practice-numbers");
+    numbers.appendChild(el("p", "progress-label", (questionIndex + 1) + " / " + round.length + " 問"));
+    numbers.appendChild(el("p", "score", "正解 " + correctCount));
+    titles.after(numbers);
     var track = el("div", "progress-track");
     track.setAttribute("role", "progressbar");
     track.setAttribute("aria-label", "回答済みの問題数");
     track.setAttribute("aria-valuemin", "0");
     track.setAttribute("aria-valuemax", String(round.length));
-    track.setAttribute("aria-valuenow", String(questionIndex));
-    var fill = el("span", "progress-fill");
-    fill.style.width = (questionIndex / round.length * 100) + "%";
-    track.appendChild(fill);
-    panel.appendChild(track);
+    paintTrack(track);
+    head.appendChild(track);
+    panel.appendChild(head);
+    var body = el("div", "practice-body");
+    body.appendChild(renderViews());
+    var columns = el("div", "practice-columns");
     var promptRow = el("div", "prompt-row");
-    var questionEntry = vocab.find(function (entry) { return entry.id === question.entryId; });
+    promptRow.appendChild(el("p", "practice-instruction", view === "gloss" ? "このことばの意味を選びましょう" : view === "hanzi" ? "意味に合う中国語を選びましょう" : view === "listen" ? "聞こえたことばを選びましょう" : "正しいピンインを選びましょう"));
+    var questionEntry = entriesById.get(question.entryId);
+    if (view === "gloss") promptRow.appendChild(el("span", "supplement-pinyin", questionEntry.pinyin));
     if (view === "listen") {
-      // Only the sound until the student answers; the word is shown afterwards.
+      // 答えるまでは音だけ。答えたあとに単語を見せます。
       var replay = listenButton(questionEntry);
       replay.classList.add("listen-big");
       replay.setAttribute("data-audio", "question");
       replay.setAttribute("aria-label", "音声を聞く（もう一度）");
       promptRow.appendChild(replay);
-      promptRow.appendChild(el("p", "listen-hint", "ボタンを押すと、何度でも聞けます。"));
+      promptRow.appendChild(el("p", "listen-hint", "何度でも聞けます。"));
       var reveal = el("div", "listen-reveal");
       reveal.setAttribute("data-listen-reveal", "");
       reveal.hidden = true;
       promptRow.appendChild(reveal);
     } else {
-      var prompt = el("div", "prompt", question.prompt);
+      var prompt = el("div", question.prompt.length > 4 ? "prompt is-long" : "prompt", question.prompt);
       if (view !== "hanzi") prompt.lang = "zh-CN";
       promptRow.appendChild(prompt);
     }
-    if (questionEntry && view === "gloss") {
-      promptRow.appendChild(el("span", "supplement-pinyin", questionEntry.pinyin));
-    }
-    if (questionEntry && view === "pinyin") {
-      promptRow.appendChild(el("span", "supplement-japanese", questionEntry.gloss));
-    }
+    if (view === "pinyin") promptRow.appendChild(el("span", "supplement-japanese", questionEntry.gloss));
     if (view === "gloss" || view === "pinyin") {
       promptRow.appendChild(listenButton(questionEntry));
       if (audioNote(questionEntry)) promptRow.appendChild(el("span", "audio-note", audioNote(questionEntry)));
     }
     if (view !== "hanzi") makeAudioTarget(promptRow, questionEntry);
-    panel.appendChild(promptRow);
+    columns.appendChild(promptRow);
 
+    var side = el("div", "answer-side");
     var choices = el("div", "choices");
     question.choices.forEach(function (choice, index) {
       var button = el("button", "choice", choice.text);
@@ -1531,12 +1481,13 @@
       });
       choices.appendChild(button);
     });
-    panel.appendChild(choices);
+    side.appendChild(choices);
 
     var feedback = el("p", "feedback", "");
     feedback.setAttribute("data-feedback", "");
     feedback.setAttribute("aria-live", "polite");
-    panel.appendChild(feedback);
+    feedback.textContent = "正解すると 1 コインもらえます";
+    side.appendChild(feedback);
 
     var bar = el("div", "practice-bar");
     var next = el("button", "next", questionIndex + 1 < round.length ? "次の問題" : "結果を見る");
@@ -1545,8 +1496,11 @@
     next.setAttribute("data-next", "");
     next.addEventListener("click", onNext);
     bar.appendChild(next);
-    panel.appendChild(bar);
-    panel.appendChild(renderPracticeActions());
+    side.appendChild(bar);
+    columns.appendChild(side);
+    body.appendChild(columns);
+    body.appendChild(renderPracticeActions());
+    panel.appendChild(body);
     if (answered) paintAnswer(panel, answers[questionIndex]);
     return panel;
   }
@@ -1639,57 +1593,29 @@
     suppressScrollSave = true;
     clearTimeout(scrollTimer);
     scrollTimer = null;
-    var panel = app.querySelector(".panel");
-    var heading = panel.querySelector("h2");
+    var heading = app.querySelector(".panel h2");
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
-    panel.scrollIntoView({ block: "start", behavior: "instant" });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   function renderSummary() {
     var panel = el("section", "panel round-summary");
-    panel.appendChild(el("p", "eyebrow", "HSK " + levelName(level) + " · " + practiceTitle(view)));
-    panel.appendChild(el("h2", null, "おつかれさまでした！"));
+    var head = practiceHead("おつかれさまでした！");
+    head.querySelector(".practice-titles").appendChild(el("p", "practice-kind", "HSK " + levelName(level) + "級・" + practiceTitle(view)));
+    panel.appendChild(head);
+    var body = el("div", "practice-body");
+    body.appendChild(renderViews());
+    var result = el("div", "summary-card");
     var score = el("div", "summary-score");
     score.setAttribute("aria-label", round.length + " 問中 " + correctCount + " 問正解");
     score.appendChild(el("strong", null, String(correctCount)));
-    score.appendChild(el("span", null, "/ " + round.length));
-    panel.appendChild(score);
-    panel.appendChild(el("p", "summary-message", mistakes.length ? "間違えたことばを、もう一度見て・聞いて覚えましょう。" : "全問正解です。この調子で、次のことばへ。"));
-    if (mistakes.length) {
-      panel.appendChild(el("h3", "review-heading", "振り返ることば · " + mistakes.length + " 語"));
-      var review = el("ul", "review-words");
-      mistakes.forEach(function (question) {
-        var entry = vocab.find(function (item) { return item.id === question.entryId; });
-        var row = el("li", "review-word");
-        var text = el("div");
-        var hanzi = el("strong", null, entry.hanzi);
-        hanzi.lang = "zh-CN";
-        text.appendChild(hanzi);
-        text.appendChild(el("span", null, entry.pinyin));
-        text.appendChild(el("p", null, entry.gloss));
-        if (audioNote(entry)) text.appendChild(el("p", "audio-note", audioNote(entry)));
-        row.appendChild(text);
-        row.appendChild(listenButton(entry));
-        makeAudioTarget(row, entry);
-        review.appendChild(row);
-      });
-      panel.appendChild(review);
-    }
+    score.appendChild(el("span", null, "/ " + round.length + " 問正解"));
+    result.appendChild(score);
+    result.appendChild(el("p", "summary-message", mistakes.length ? "間違えたことばを、もう一度見て・聞いて覚えましょう。" : "全問正解です。この調子で、次のことばへ。"));
+    if (practiceKind === "review") result.appendChild(el("p", "summary-message", "今日通過した単語は、日をあけてもう一度復習します。"));
+    body.appendChild(result);
     var actions = el("div", "summary-actions");
-    actions.appendChild(gachaShortcut(practiceKind === "card" ? "単語ガチャに戻る" : "単語ガチャを開く"));
-    if (mistakes.length) {
-      var retry = el("button", "secondary-button", "今回の間違いだけ復習 · " + mistakes.length + " 語");
-      retry.type = "button";
-      retry.setAttribute("data-review-mistakes", "");
-      retry.addEventListener("click", function () { beginReview(mistakes.map(function (question) { return question.entryId; })); });
-      actions.appendChild(retry);
-    }
-    if (practiceKind === "review") {
-      panel.appendChild(el("p", "summary-message", "今日通過した単語は、日をあけてもう一度復習します。"));
-      panel.appendChild(renderPracticeActions());
-    }
-    if (practiceKind === "batch") panel.appendChild(renderPracticeActions());
     if (practiceKind === "batch" && batchContext && entriesById.has(batchContext.nextId)) {
       var continueBatch = el("button", "next", "次のグループを学ぶ");
       continueBatch.type = "button";
@@ -1711,11 +1637,14 @@
       });
       actions.appendChild(continueBatch);
     }
-    var restart = el("button", "next");
-    function restartLabel() { restart.textContent = (practiceKind === "normal" ? "もう一度、" : "この級からランダム") + roundLabel(); }
-    restartLabel();
-    // Review and group rounds already show the count beside 新しく…を始める above.
-    if (practiceKind === "normal") actions.appendChild(renderCountField(restartLabel));
+    if (mistakes.length) {
+      var retry = el("button", "next is-review", "間違えた" + mistakes.length + "語をもう一度");
+      retry.type = "button";
+      retry.setAttribute("data-review-mistakes", "");
+      retry.addEventListener("click", function () { beginReview(mistakes.map(function (question) { return question.entryId; })); });
+      actions.appendChild(retry);
+    }
+    var restart = el("button", actions.children.length ? "secondary-button" : "next", (practiceKind === "normal" ? "もう一度、" : "この級からランダム") + roundLabel());
     restart.type = "button";
     restart.setAttribute("data-restart", "");
     restart.addEventListener("click", function () {
@@ -1735,7 +1664,30 @@
       focusContent();
     });
     actions.appendChild(back);
-    panel.appendChild(actions);
+    actions.appendChild(gachaShortcut(practiceKind === "card" ? "単語ガチャに戻る" : "ためたコインで単語ガチャ"));
+    body.appendChild(actions);
+    if (mistakes.length) {
+      body.appendChild(el("h3", "review-heading", "振り返ることば " + mistakes.length + "語"));
+      var review = el("ul", "review-words");
+      mistakes.forEach(function (question) {
+        var entry = entriesById.get(question.entryId);
+        var row = el("li", "review-word");
+        var text = el("div");
+        var hanzi = el("strong", null, entry.hanzi);
+        hanzi.lang = "zh-CN";
+        text.appendChild(hanzi);
+        text.appendChild(el("span", null, entry.pinyin));
+        text.appendChild(el("p", null, entry.gloss));
+        if (audioNote(entry)) text.appendChild(el("p", "audio-note", audioNote(entry)));
+        row.appendChild(text);
+        row.appendChild(listenButton(entry));
+        makeAudioTarget(row, entry);
+        review.appendChild(row);
+      });
+      body.appendChild(review);
+    }
+    if (practiceKind !== "normal") body.appendChild(renderPracticeActions());
+    panel.appendChild(body);
     return panel;
   }
 
@@ -1771,35 +1723,26 @@
     var question = currentQuestion();
     var ok = window.HSK.scoreChoice(question, index);
     var feedback = panel.querySelector("[data-feedback]");
-    feedback.textContent = ok ? "正解" + (coinEarned ? " · 1 コイン獲得" : "") : "不正解";
+    feedback.textContent = ok ? "正解！" + (coinEarned ? " 1 コイン獲得" : "") : "不正解";
     feedback.setAttribute("data-result", ok ? "right" : "wrong");
+    if (view === "hanzi") feedback.insertAdjacentElement("afterend", listenButton(entriesById.get(question.entryId)));
     if (!ok) {
       var correct = question.choices.find(function (choice) { return choice.keyed; });
       feedback.insertAdjacentElement("afterend", el("p", "answer-explanation", "正しい答え：" + correct.text));
       var example = renderExample(entriesById.get(question.entryId));
       if (example) feedback.insertAdjacentElement("afterend", example);
     }
-    var buttons = panel.querySelectorAll(".choice");
-    Array.prototype.forEach.call(buttons, function (button) {
+    Array.prototype.forEach.call(panel.querySelectorAll(".choice"), function (button) {
       var choiceIndex = Number(button.getAttribute("data-choice-index"));
       button.disabled = true;
       if (question.choices[choiceIndex].keyed) button.classList.add("is-right");
       if (choiceIndex === index && !ok) button.classList.add("is-wrong");
     });
-    var score = panel.querySelector(".score");
-    score.textContent = "正解 " + correctCount + " / " + round.length;
-    panel.querySelector(".progress-track").setAttribute("aria-valuenow", String(questionIndex + 1));
-    panel.querySelector(".progress-fill").style.width = ((questionIndex + 1) / round.length * 100) + "%";
-    var next = panel.querySelector("[data-next]");
-    next.disabled = false;
-    if (view === "hanzi") {
-      var entry = null;
-      var i;
-      for (i = 0; i < vocab.length; i += 1) {
-        if (vocab[i].id === question.entryId) entry = vocab[i];
-      }
-      if (entry) feedback.insertAdjacentElement("afterend", listenButton(entry));
-    }
+    panel.querySelector(".score").textContent = "正解 " + correctCount;
+    var track = panel.querySelector(".progress-track");
+    paintTrack(track);
+    var chip = panel.querySelector(".wallet-chip");
+    if (chip) chip.replaceWith(walletChip());
     var reveal = panel.querySelector("[data-listen-reveal]");
     if (reveal) {
       var heard = entriesById.get(question.entryId);
@@ -1811,7 +1754,9 @@
       reveal.appendChild(el("span", "supplement-japanese", heard.gloss));
       if (audioNote(heard)) reveal.appendChild(el("span", "audio-note", audioNote(heard)));
       reveal.hidden = false;
+      panel.querySelector(".listen-hint").hidden = true;
     }
+    panel.querySelector("[data-next]").disabled = false;
   }
 
   /* The listening question plays by itself only right after a tap or click
@@ -1843,9 +1788,7 @@
     scrollTimer = null;
     if (suppressScrollSave) return;
     if (view !== "list" || (searchQueries[level] || "").trim() || (listFilters[level] && listFilters[level] !== "all")) return;
-    var toolbar = app.querySelector(".list-toolbar");
-    if (!toolbar) return;
-    var boundary = getComputedStyle(toolbar).position === "sticky" ? Math.max(0, toolbar.getBoundingClientRect().bottom) : 0;
+    var boundary = Math.max(0, stickyBottom());
     var rows = app.querySelectorAll(".word");
     for (var i = 0; i < rows.length; i += 1) {
       var rect = rows[i].getBoundingClientRect();
@@ -1880,6 +1823,7 @@
     if (document.hidden) flushProgress();
     else { refreshDaily(); var review = app.querySelector(".review-controls"); if (review) review.replaceWith(renderReviewControls()); }
   });
+  window.addEventListener("resize", function () { ui.measure(app); });
   if (validMode(view)) activateRound();
   render();
 })();

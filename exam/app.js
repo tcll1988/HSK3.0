@@ -55,13 +55,14 @@ function paperCard(id){
  return h('a',{class:'paper-card',href:'?paper='+id+'#home'},
   h('strong',{},p.name),
   h('span',{class:'facts'},p.count+'問　約'+minutes+'分'),
-  h('span',{class:'sections'},Object.keys(p.minutes).map(s=>sectionNames[s]).join('・')),
+  h('span',{class:'paper-sections'},Object.keys(p.minutes).map(s=>sectionNames[s]).join('・')),
   h('progress',{max:p.count,value:done,'aria-label':'解いた問題'}),
   h('span',{class:'facts'},done?done+' / '+p.count+'問を解きました':'まだ解いていません'));
 }
 function catalogPage(){
  document.title='HSK 3.0 サンプル問題演習';
  const ids=Object.keys(paperCatalog);
+ main.classList.add('home');
  main.replaceChildren(
   h('section',{class:'intro'},h('h1',{},'級を選んでください'),
    h('p',{},'新版 HSK（HSK 3.0）の公式サンプル問題を、日本語の解説を読みながら1問ずつ練習できます。時間を計って、本番のように解くこともできます。')),
@@ -76,11 +77,28 @@ function aboutBox(){
 }
 
 /* ---------- 級のページ ---------- */
-function levelTabs(){
- const link=id=>h('a',{href:'?paper='+id+'#home','aria-current':id===paperId?'page':undefined},paperCatalog[id].name.replace(' 口頭試験',''));
- const ids=Object.keys(paperCatalog);
- return h('nav',{class:'level-tabs','aria-label':'級を選ぶ'},
-  h('span',{},'筆記'),ids.filter(i=>i[0]==='S').map(link),h('span',{},'口頭'),ids.filter(i=>i[0]==='K').map(link));
+// 上の帯（級・画面の切り替え）。単語ページと同じ部品 js/ui.js を使います。
+function topbar(){
+ const ui=window.HSK_UI,level=paperInfo?paperInfo.level:0;
+ const short=id=>paperCatalog[id].name.replace(' 口頭試験','口頭');
+ const site=view=>'../index.html?'+(level?'level='+level+'&':'')+'view='+view;
+ const actions=[];
+ if(paperId){
+  const b=ui.iconButton('icon-button settings-summary','settings','練習の設定');
+  b.append(h('span',{class:'settings-label'},'設定'));
+  b.addEventListener('click',()=>{const box=document.getElementById('practice-settings');if(box)box.scrollIntoView({block:'center'});});
+  actions.push(b);
+ }
+ return ui.topbar({root:document.body,title:'HSK 3.0',levelLabel:paperId?'HSK 3.0・'+short(paperId):'級を選ぶ',
+  levels:Object.keys(paperCatalog).map(id=>({key:id,label:short(id),count:paperCatalog[id].count+'問',active:id===paperId,choose:()=>{location.href='?paper='+id+'#home';}})),
+  sections:ui.sections([
+   {label:'単語',icon:'list',href:site('list'),hooks:{'data-back-vocab':''}},
+   {label:'練習',icon:'practice',href:site('gloss')},
+   {label:'漢字',letter:'漢',href:site('kanji')},
+   {label:'文法',icon:'grammar',href:site('grammar')},
+   {label:'様巻',icon:'exam',active:true,choose:()=>{}},
+   {label:'ガチャ',icon:'coin',href:site('gacha'),hooks:{'data-section':'gacha'}}
+  ]),actions});
 }
 function tally(ns){
  let done=0,right=0;
@@ -96,25 +114,35 @@ function homePage(){
  const partRow=p=>{
   const ns=numbersOf(p),x=tally(ns);
   return h('li',{},h('a',{href:'#practice/'+p.id},
-   h('span',{class:'part-no'},'第'+partNumber(p)+'部分'),
-   h('span',{class:'part-title'},h('strong',{},p.title),h('small',{},span(ns))),
-   h('span',{class:'part-progress'},h('progress',{max:ns.length,value:x.done,'aria-label':'解いた問題'}),h('small',{},x.done?x.done+' / '+ns.length+'問（1回目で正解 '+x.right+'）':ns.length+'問')),
+   h('span',{class:'part-no','aria-label':'第'+partNumber(p)+'部分'},String(partNumber(p))),
+   h('span',{class:'part-title'},h('strong',{},p.title),h('small',{},span(ns)+(x.done?'・1回目で正解 '+x.right+'問':''))),
+   h('span',{class:'part-progress'+(x.done===ns.length?' is-done':'')},x.done?x.done+' / '+ns.length:ns.length+'問'),
    icon('next')));
  };
  const file=(title,rel,kind)=>rel?h('li',{},h('a',{href:samplePath(rel),target:'_blank',rel:'noopener'},icon(kind==='MP3'?'sound':'file'),h('span',{},title),h('small',{},kind))):null;
+ const sheetExam='../mock/index.html#'+(paperId[0]==='K'?'oral'+paperInfo.level:'hsk'+(paperInfo.level===7?'79':paperInfo.level));
+ main.classList.add('home');
  main.replaceChildren(...[
-  levelTabs(),
-  h('section',{class:'hero card'},
-   h('div',{class:'hero-copy'},h('h1',{},'HSK 3.0　'+paperInfo.name),
-    h('p',{class:'facts'},'全'+paperInfo.count+'問　',Object.entries(minutes).map(([s,m])=>sectionNames[s]+' '+m+'分').join('・')),
-    h('progress',{max:all.length,value:t.done,'aria-label':'解いた問題'}),
-    h('p',{class:'facts'},t.done?t.done+' / '+all.length+'問を解き、'+t.right+'問が1回目で正解でした。':'まだ解いていません。下の部分ごとに、少しずつ進められます。')),
+  h('section',{class:'hero'},
+   h('div',{class:'hero-copy'},h('h1',{},'公式の様巻　'+paperInfo.name+'・全'+paperInfo.count+'問'),
+    h('p',{class:'facts'},Object.entries(minutes).map(([s,m])=>sectionNames[s]+m+'分').join('・')),
+    t.done?h('progress',{max:all.length,value:t.done,'aria-label':'解いた問題'}):null,
+    t.done?h('p',{class:'facts'},t.done+' / '+all.length+'問を解き、'+t.right+'問が1回目で正解でした。'):null),
    h('div',{class:'hero-actions'},
-    h('a',{class:'solid big',href:'#practice/'+next},icon('play'),h('span',{},open||t.done?'続きから練習する':'練習を始める',h('span',{class:'keep'},'（'+scopeName(next)+'）'))),
-    h('a',{class:'ghost',href:'#exam'},icon('clock'),state.exam?'模擬試験の続き':'模擬試験を受ける'),
-    wrong.length?h('a',{class:'ghost',href:'#practice/review'},icon('redo'),'要復習の '+wrong.length+'問を解く'):null)),
-  ...sections().map(s=>h('section',{class:'part-list'},h('div',{class:'section-head'},h('h2',{},sectionNames[s]),h('a',{class:'textlink',href:'#practice/'+s},'まとめて練習する')),h('ul',{},partsOf(s).map(partRow)))),
-  h('section',{class:'card'},h('h2',{},'練習の設定'),
+    h('a',{class:'hero-button is-main',href:'#practice/'+next},h('strong',{},open||t.done?'続きから練習':'1問ずつ練習'),h('small',{},open||t.done?scopeName(next):'すぐに答えと解説')),
+    h('a',{class:'hero-button',href:'#exam'},h('strong',{},state.exam?'模擬試験の続き':'模擬試験'),h('small',{},'時間をはかって解く')),
+    wrong.length?h('a',{class:'hero-button is-wide',href:'#practice/review'},h('strong',{},'要復習の '+wrong.length+'問を解く')):null)),
+  h('div',{class:'part-sections'},sections().map(s=>{
+   const ns=partsOf(s).flatMap(numbersOf);
+   return h('section',{class:'part-list'},h('div',{class:'section-head'},h('h2',{},sectionNames[s]),h('span',{class:'section-count'},tally(ns).done+' / '+ns.length+'問')),
+    h('ul',{},partsOf(s).map(partRow)),
+    h('a',{class:'textlink',href:'#practice/'+s},sectionNames[s]+'をまとめて練習する'));
+  })),
+  h('section',{class:'file-box'},h('h2',{},'公式の資料'),h('ul',{class:'files'},
+   file('問題冊子',paperInfo.pdf,'PDF'),file('解答',paperInfo.answers,'PDF'),
+   file(paperInfo.media.oral?'リスニングの録音':'録音（通し）',paperInfo.media.main,'MP3'),file('口頭試験の録音',paperInfo.media.oral,'MP3'))),
+  h('a',{class:'other-exam',href:sheetExam,'data-mock-link':''},h('span',{},h('strong',{},'解答シートつきの模擬試験'),h('small',{},'見直しの印と、くわしい成績表があります。記録は別に保存されます。')),icon('next')),
+  h('section',{class:'card',id:'practice-settings'},h('h2',{},'練習の設定'),
    h('fieldset',{class:'choices'},h('legend',{},'出題順'),[['original','問題冊子の順'],['random','部分の中でランダム']].map(([v,t])=>h('label',{},h('input',{type:'radio',name:'order',value:v,checked:(prefs.order||'original')===v,onchange:()=>{
      prefs.order=v;savePrefs();
      // まだ何も答えていない練習は、新しい順番で作り直します。
@@ -125,10 +153,8 @@ function homePage(){
    h('label',{class:'tick'},h('input',{type:'checkbox',checked:Boolean(prefs.auto),onchange:e=>{prefs.auto=e.target.checked;savePrefs();}}),'次の問題へ進んだら、音声を自動で再生する'),
    h('label',{class:'tick'},h('input',{type:'checkbox',checked:pinyinOn(),onchange:e=>setPinyin(e.target.checked)}),'中国語の文にピンインを付ける'),
    h('p',{class:'small-note keys'},'キーボードでは、A〜F か 1〜6 で選び、Enter で次へ進めます。')),
-  h('section',{class:'card'},h('h2',{},'公式の資料'),h('ul',{class:'files'},
-   file('問題冊子',paperInfo.pdf,'PDF'),file('解答',paperInfo.answers,'PDF'),
-   file(paperInfo.media.oral?'リスニングの録音（通し）':'録音（通し）',paperInfo.media.main,'MP3'),file('口頭試験の録音（通し）',paperInfo.media.oral,'MP3'))),
-  historyBox(),aboutBox()].filter(Boolean));
+  historyBox(),aboutBox(),
+  h('p',{class:'all-papers'},h('a',{class:'textlink',href:'index.html'},'すべての級と口頭試験の一覧を見る'))].filter(Boolean));
 }
 function historyBox(){
  if(!state.history.length)return null;
@@ -425,7 +451,7 @@ document.addEventListener('keydown',e=>{
 let opened=false;
 function route(){
  leave();keyboard=null;
- main.classList.remove('wide');
+ main.classList.remove('wide','home');
  if(dialog.open)dialog.close();
  if(!paperId){catalogPage();return;}
  const [page,a,b,c]=location.hash.slice(1).split('/');
@@ -455,6 +481,9 @@ function addScript(src){
  });
 }
 async function start(){
+ document.querySelector('.masthead').replaceWith(topbar());
+ window.HSK_UI.measure(document.body);
+ addEventListener('resize',()=>window.HSK_UI.measure(document.body));
  ExamPlayer.setRate(prefs.rate||1);
  if(paperId){
   try{await addScript(assetDir+'paper.js'+version);}

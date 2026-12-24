@@ -7,6 +7,7 @@
   function create(ctx) {
     var S = window.HSK_SYLLABUS;
     var el = ctx.el;
+    var ui = ctx.ui;
     var chars = window.HSK_CHARS;
     var grammar = window.HSK_GRAMMAR;
     var practice = window.HSK_GRAMMAR_PRACTICE || [];
@@ -25,17 +26,16 @@
 
     function levelLabel(key) { return "HSK " + S.levelText(key); }
 
-    function heading(eyebrow, title, count, unit) {
-      var head = el("div", "list-heading");
-      var copy = el("div");
-      copy.appendChild(el("p", "eyebrow", eyebrow));
-      copy.appendChild(el("h2", null, title));
-      head.appendChild(copy);
-      var badge = el("p", "meta count-badge");
-      badge.appendChild(el("span", null, count.toLocaleString("ja-JP")));
-      badge.appendChild(document.createTextNode(" " + unit));
-      head.appendChild(badge);
-      return head;
+    function heading(title) { return el("h2", "panel-title", title); }
+
+    // 上の帯の検索欄に入れる入力。スマートフォンでは虫めがねのボタンで開きます。
+    function searchField(input) {
+      var wrap = el("div", "search-wrap");
+      wrap.appendChild(ui.icon("search"));
+      wrap.appendChild(input);
+      var slot = ctx.searchSlot();
+      slot.replaceChildren(wrap);
+      if (input.value) slot.closest(".topbar").classList.add("is-searching");
     }
 
     function pagesText(pages) {
@@ -74,13 +74,13 @@
         var list = chars[kind][key];
         var all = Array.from(list.chars);
         body.textContent = "";
-        panel.replaceChildren(heading("漢字を学ぶ", "HSK " + S.levelText(level), all.length, "字"), body, dialog.node);
+        panel.replaceChildren(heading("HSK " + S.levelText(level) + "級の漢字"), body, dialog.node);
 
         var tabs = el("div", "kanji-tabs");
         tabs.setAttribute("role", "group");
         tabs.setAttribute("aria-label", "漢字の種類");
-        [["read", "読める字", "認読字 · " + Array.from(chars.read[keys.read].chars).length + " 字"],
-          ["write", "書ける字", "書写字 · " + Array.from(chars.write[keys.write].chars).length + " 字" + (keys.write === "1-2" ? "（1・2級）" : "")]].forEach(function (item) {
+        [["read", "読める字", Array.from(chars.read[keys.read].chars).length + "字"],
+          ["write", "書ける字", Array.from(chars.write[keys.write].chars).length + "字" + (keys.write === "1-2" ? "（1・2級）" : "")]].forEach(function (item) {
           var button = el("button", "kanji-tab");
           button.type = "button";
           button.setAttribute("data-kanji-kind", item[0]);
@@ -96,30 +96,14 @@
         });
         body.appendChild(tabs);
 
-        var note = el("p", "kanji-note", kind === "read"
-          ? "読める字（認読字）は、見て読みと意味が分かればよい字です。字をタップすると、その字を使う単語と音声を確認できます。"
-          : "書ける字（書写字）は、手で書けるようにする字です。" + (keys.write === "1-2" ? "1級と2級の書写字は、大綱では一つの表になっています。" : ""));
-        body.appendChild(note);
-        body.appendChild(el("p", "kanji-source", "出典：新版HSK考試大綱「漢字大綱」" + levelLabel(key) + (kind === "read" ? " 認読字" : " 書写字") + "（" + pagesText(list.pages) + "）"));
-
         body.appendChild(renderLookup());
 
         var tools = el("div", "kanji-tools");
         var count = el("p", "kanji-progress");
         count.setAttribute("role", "status");
         tools.appendChild(count);
-        var filterLabel = el("label", "kanji-filter");
-        filterLabel.appendChild(el("span", null, "表示"));
-        var filter = el("select");
-        filter.setAttribute("data-kanji-filter", "");
-        [["all", "すべて"], ["new", "まだ覚えていない字"], ["learned", "覚えた字"]].forEach(function (item) {
-          var option = el("option", null, item[1]);
-          option.value = item[0];
-          filter.appendChild(option);
-        });
-        filter.value = kanjiFilter[level] || "all";
-        filterLabel.appendChild(filter);
-        tools.appendChild(filterLabel);
+        var filter = ui.choiceRow("見る字", "data-kanji-filter", [["all", "すべて"], ["new", "まだ"], ["learned", "覚えた"]], kanjiFilter[level] || "all");
+        tools.appendChild(filter);
         body.appendChild(tools);
 
         var grid = el("ul", "kanji-grid");
@@ -128,11 +112,18 @@
         var empty = el("p", "kanji-empty");
         body.appendChild(empty);
 
+        var about = el("div", "panel-notes");
+        about.appendChild(el("p", null, kind === "read"
+          ? "読める字（認読字）は、見て読みと意味が分かればよい字です。字をタップすると、その字を使う単語と音声を確認できます。"
+          : "書ける字（書写字）は、手で書けるようにする字です。" + (keys.write === "1-2" ? "1級と2級の書写字は、大綱では一つの表になっています。" : "")));
+        about.appendChild(el("p", null, "出典：新版HSK考試大綱「漢字大綱」" + levelLabel(key) + (kind === "read" ? " 認読字" : " 書写字") + "（" + pagesText(list.pages) + "）"));
+        body.appendChild(about);
+
         function paint() {
           var mode = filter.value;
           kanjiFilter[level] = mode;
           var learnedCount = all.filter(function (ch) { return isLearned(kind, ch); }).length;
-          count.textContent = "覚えた字 " + learnedCount + " / " + all.length;
+          count.textContent = "覚えた " + learnedCount + " / " + all.length + "字";
           var fragment = document.createDocumentFragment();
           all.forEach(function (ch, i) {
             var learned = isLearned(kind, ch);
@@ -165,20 +156,17 @@
       }
 
       function renderLookup() {
-        var box = el("div", "kanji-lookup");
-        var label = el("label", "kanji-lookup-field");
-        label.appendChild(el("span", null, "何級の字か調べる"));
+        // 入力は上の帯、結果はここに出します。
         var input = el("input", "search");
         input.type = "search";
         input.autocomplete = "off";
         input.spellcheck = false;
-        input.placeholder = "漢字を入力（例：爱）";
+        input.placeholder = "何級の字？（例：爱）";
+        input.setAttribute("aria-label", "何級の字か調べる");
         input.setAttribute("data-kanji-lookup", "");
-        label.appendChild(input);
-        box.appendChild(label);
+        searchField(input);
         var result = el("ul", "kanji-lookup-result");
         result.setAttribute("role", "status");
-        box.appendChild(result);
         input.addEventListener("input", function () {
           var seen = new Set();
           var items = Array.from(input.value.replace(/[\s\u0000-ɏ]/g, "")).filter(function (ch) {
@@ -205,7 +193,7 @@
             result.appendChild(row);
           });
         });
-        return box;
+        return result;
       }
 
       draw();
@@ -248,9 +236,8 @@
         facts.appendChild(el("p", null, info.read ? "認読字：" + levelLabel(info.read.key) + "（No." + info.read.n + "）" : "認読字：大綱の表にはありません"));
         facts.appendChild(el("p", null, info.write ? "書写字：" + levelLabel(info.write.key) + "（No." + info.write.n + "）" : "書写字：対象外（読めればよい字）"));
         head.appendChild(facts);
-        var close = el("button", "dialog-close", "×");
+        var close = el("button", "sheet-close", "閉じる");
         close.type = "button";
-        close.setAttribute("aria-label", "閉じる");
         close.setAttribute("data-dialog-close", "");
         close.addEventListener("click", function () { node.close(); });
         head.appendChild(close);
@@ -474,10 +461,17 @@
       function draw() {
         ctx.stopAudio();
         var tab = store.tab === "practice" && questions.length ? "practice" : "list";
+        var bar = ctx.searchSlot().closest(".topbar");
+        bar.querySelector("[data-search-toggle]").hidden = tab === "practice";
+        if (tab === "practice") {
+          ctx.searchSlot().replaceChildren();
+          bar.classList.remove("is-searching");
+          ui.measure(bar.parentNode);
+        }
         var tabs = el("div", "kanji-tabs grammar-tabs");
         tabs.setAttribute("role", "group");
         tabs.setAttribute("aria-label", "文法の学び方");
-        [["list", "項目を見る", "語法大綱 · " + rows.length + " 項目"], ["practice", "練習する", "（　）に入る語を選ぶ · " + questions.length + " 問"]].forEach(function (item) {
+        [["list", "項目を見る", rows.length + "項目"], ["practice", "練習する", questions.length + "問"]].forEach(function (item) {
           var button = el("button", "kanji-tab");
           button.type = "button";
           button.setAttribute("data-grammar-tab", item[0]);
@@ -494,7 +488,7 @@
           tabs.appendChild(button);
         });
         panel.replaceChildren(
-          heading("文法を学ぶ", "HSK " + S.levelText(level), tab === "practice" ? questions.length : rows.length, tab === "practice" ? "問" : "項目"),
+          heading("HSK " + S.levelText(level) + "級の文法"),
           tabs,
           tab === "practice" ? renderGrammarPractice(level, key, questions) : renderGrammarList(level, key, rows));
       }
@@ -506,45 +500,22 @@
     function renderGrammarList(level, key, rows) {
       var pages = rows.map(function (row) { return row.page; });
       var panel = el("div", "grammar-list");
-      panel.appendChild(el("p", "grammar-note", "新版HSK考試大綱「語法大綱」の項目です。中国語の用語の横の日本語は参考訳です。下線のある語はタップで音声を聞けます。" +
-        (notes.size ? "項目ごとの解説と例文は、このサイトで作成したものです。" : "")));
-      panel.appendChild(el("p", "kanji-source", "出典：" + levelLabel(key) + " 語法（" + pagesText([Math.min.apply(null, pages), Math.max.apply(null, pages)]) + "）"));
-
       var tools = el("div", "grammar-tools");
-      var searchWrap = el("div", "search-wrap");
       var search = el("input", "search");
       search.type = "search";
       search.autocomplete = "off";
       search.spellcheck = false;
-      search.placeholder = "文法を探す（例：把、比較、补语）";
+      search.placeholder = "文法（例：把、比較、补语）";
       search.setAttribute("aria-label", "文法項目を探す");
       search.setAttribute("data-grammar-search", "");
       search.value = grammarQuery;
-      searchWrap.appendChild(search);
-      tools.appendChild(searchWrap);
-      var scopeLabel = el("label", "grammar-scope");
-      scopeLabel.appendChild(el("span", null, "範囲"));
-      var scope = el("select");
-      scope.setAttribute("data-grammar-scope", "");
-      [["current", "この級"], ["all", "すべての級"]].forEach(function (item) {
-        var option = el("option", null, item[1]);
-        option.value = item[0];
-        scope.appendChild(option);
-      });
-      scope.value = grammarScope;
-      scopeLabel.appendChild(scope);
-      tools.appendChild(scopeLabel);
+      searchField(search);
+      var scope = ui.choiceRow("検索の範囲", "data-grammar-scope", [["current", "この級"], ["all", "すべての級"]], grammarScope);
+      tools.appendChild(scope);
       var notesToggle = null;
       if (notes.size) {
-        var notesLabel = el("label", "setting-toggle grammar-notes-toggle");
-        notesToggle = el("input");
-        notesToggle.type = "checkbox";
-        notesToggle.checked = showNotes();
-        notesToggle.setAttribute("data-grammar-notes-toggle", "");
-        notesLabel.appendChild(notesToggle);
-        notesLabel.appendChild(el("span", null, "解説と例文"));
-        tools.appendChild(notesLabel);
-        tools.classList.add("has-notes");
+        notesToggle = ui.choiceRow("解説と例文", "data-grammar-notes-toggle", [["on", "見せる"], ["off", "かくす"]], showNotes() ? "on" : "off");
+        tools.appendChild(notesToggle);
       }
       panel.appendChild(tools);
 
@@ -556,6 +527,11 @@
       panel.appendChild(toc);
       var content = el("div", "grammar-content");
       panel.appendChild(content);
+      var about = el("div", "panel-notes");
+      about.appendChild(el("p", null, "新版HSK考試大綱「語法大綱」の項目です。中国語の用語の横の日本語は参考訳です。下線のある語はタップで音声を聞けます。" +
+        (notes.size ? "項目ごとの解説と例文は、このサイトで作成したものです。" : "")));
+      about.appendChild(el("p", null, "出典：" + levelLabel(key) + " 語法（" + pagesText([Math.min.apply(null, pages), Math.max.apply(null, pages)]) + "）"));
+      panel.appendChild(about);
 
       /* The explanations are searched while they are shown, the examples are not
        * (把 would otherwise find every row with an example that uses 把). */
@@ -571,6 +547,7 @@
         grammarQuery = search.value;
         grammarScope = scope.value;
         var needle = normalize(search.value.trim());
+        scope.hidden = !needle;
         content.textContent = "";
         toc.textContent = "";
         if (!needle) {
@@ -619,7 +596,7 @@
       search.addEventListener("input", draw);
       scope.addEventListener("change", draw);
       if (notesToggle) notesToggle.addEventListener("change", function () {
-        ctx.progress().grammar.notes = notesToggle.checked;
+        ctx.progress().grammar.notes = notesToggle.value === "on";
         ctx.saveProgress();
         draw();
       });
@@ -772,29 +749,30 @@
         var item = byId.get(id);
         var answeredCount = session.ids.filter(function (qid) { return session.picks[qid] !== undefined; }).length;
         var rightCount = session.ids.filter(function (qid) { return session.picks[qid] !== undefined && isRight(session, qid); }).length;
-        var head = el("div", "practice-head");
-        head.appendChild(el("h3", null, "文法練習"));
-        var score = el("p", "meta score", "正解 " + rightCount + " / " + session.ids.length);
+        var head = el("div", "drill-head");
+        head.appendChild(el("h3", "sr-only", "文法練習"));
+        head.appendChild(el("p", "progress-label", (session.index + 1) + " / " + session.ids.length + " 問"));
+        var score = el("p", "score", "正解 " + rightCount);
         head.appendChild(score);
-        wrap.appendChild(head);
-        wrap.appendChild(el("p", "practice-instruction", "（　）に入ることばを選びましょう。"));
-        wrap.appendChild(el("p", "progress-label", "第 " + (session.index + 1) + " 問 / " + session.ids.length));
         var track = el("div", "progress-track");
         track.setAttribute("role", "progressbar");
         track.setAttribute("aria-label", "回答済みの問題数");
         track.setAttribute("aria-valuemin", "0");
         track.setAttribute("aria-valuemax", String(session.ids.length));
         track.setAttribute("aria-valuenow", String(answeredCount));
-        var fill = el("span", "progress-fill");
-        fill.style.width = (answeredCount / session.ids.length * 100) + "%";
-        track.appendChild(fill);
-        wrap.appendChild(track);
+        head.appendChild(track);
+        wrap.appendChild(head);
+        var columns = el("div", "practice-columns");
+        wrap.appendChild(columns);
 
         var card = el("div", "grammar-question");
         card.setAttribute("data-grammar-item", id);
         var text = sentence(item);
+        card.appendChild(el("p", "practice-instruction", "（　）に入ることばを選びましょう"));
         card.appendChild(text);
-        wrap.appendChild(card);
+        columns.appendChild(card);
+        var side = el("div", "answer-side");
+        columns.appendChild(side);
 
         var choices = el("div", "choices");
         choiceOrder(item, session).forEach(function (choice) {
@@ -812,15 +790,15 @@
           });
           choices.appendChild(button);
         });
-        wrap.appendChild(choices);
+        side.appendChild(choices);
 
         var feedback = el("p", "feedback");
         feedback.setAttribute("data-grammar-feedback", "");
         feedback.setAttribute("aria-live", "polite");
-        wrap.appendChild(feedback);
+        side.appendChild(feedback);
         var explain = el("div", "grammar-explain");
         explain.hidden = true;
-        wrap.appendChild(explain);
+        side.appendChild(explain);
 
         var bar = el("div", "practice-bar");
         var next = el("button", "next", session.index + 1 < session.ids.length ? "次の問題" : "結果を見る");
@@ -833,7 +811,7 @@
           draw(true);
         });
         bar.appendChild(next);
-        wrap.appendChild(bar);
+        side.appendChild(bar);
 
         var actions = el("div", "practice-actions");
         var restart = restartButton();
@@ -853,7 +831,7 @@
           });
           next.disabled = !done;
           text.replaceWith(text = sentence(item, done ? item.answer : null));
-          feedback.textContent = done ? (right ? (fresh ? cheer() : "正解") + (coinEarned ? " · 1 コイン獲得" : "") : "不正解") : "";
+          feedback.textContent = done ? (right ? (fresh ? cheer() : "正解") + (coinEarned ? " 1 コイン獲得" : "") : "不正解") : "";
           if (done) feedback.setAttribute("data-result", right ? "right" : "wrong");
           else feedback.removeAttribute("data-result");
           explain.textContent = "";
@@ -885,9 +863,11 @@
             explain.appendChild(redo);
           }
           var answered = session.ids.filter(function (qid) { return session.picks[qid] !== undefined; });
-          score.textContent = "正解 " + answered.filter(function (qid) { return isRight(session, qid); }).length + " / " + session.ids.length;
+          score.textContent = "正解 " + answered.filter(function (qid) { return isRight(session, qid); }).length;
           track.setAttribute("aria-valuenow", String(answered.length));
-          fill.style.width = (answered.length / session.ids.length * 100) + "%";
+          track.replaceChildren.apply(track, session.ids.map(function (qid) {
+            return el("span", session.picks[qid] === undefined ? null : isRight(session, qid) ? "is-right" : "is-wrong");
+          }));
           ctx.markButtons();
         }
         paint(false);
@@ -897,14 +877,15 @@
         var right = session.ids.filter(function (id) { return isRight(session, id); });
         var wrong = session.ids.filter(function (id) { return !isRight(session, id); });
         var box = el("div", "round-summary grammar-summary");
-        box.appendChild(el("p", "eyebrow", "HSK " + S.levelText(level) + " · 文法練習"));
-        box.appendChild(el("h3", null, "おつかれさまでした！"));
+        var result = el("div", "summary-card");
+        result.appendChild(el("h3", null, "おつかれさまでした！"));
         var score = el("div", "summary-score");
         score.setAttribute("aria-label", session.ids.length + " 問中 " + right.length + " 問正解");
         score.appendChild(el("strong", null, String(right.length)));
-        score.appendChild(el("span", null, "/ " + session.ids.length));
-        box.appendChild(score);
-        box.appendChild(el("p", "summary-message", wrong.length ? "間違えた文をもう一度読んで、ポイントを確かめましょう。" : "全問正解です。この調子で！"));
+        score.appendChild(el("span", null, "/ " + session.ids.length + " 問正解"));
+        result.appendChild(score);
+        box.appendChild(result);
+        result.appendChild(el("p", "summary-message", wrong.length ? "間違えた文をもう一度読んで、ポイントを確かめましょう。" : "全問正解です。この調子で！"));
         if (wrong.length) {
           box.appendChild(el("h4", "review-heading", "振り返る文 · " + wrong.length + " 問"));
           var list = el("ul", "grammar-review");
@@ -928,7 +909,6 @@
           box.appendChild(list);
         }
         var actions = el("div", "summary-actions");
-        if (ctx.gachaShortcut) actions.appendChild(ctx.gachaShortcut());
         if (wrong.length) {
           var retry = el("button", "secondary-button", "間違えた問題だけもう一度 · " + wrong.length + " 問");
           retry.type = "button";
@@ -939,6 +919,7 @@
         var restart = restartButton("next");
         actions.appendChild(renderCount(restart.relabel));
         actions.appendChild(restart);
+        if (ctx.gachaShortcut) actions.appendChild(ctx.gachaShortcut("ためたコインで単語ガチャ"));
         box.appendChild(actions);
         wrap.appendChild(box);
       }
