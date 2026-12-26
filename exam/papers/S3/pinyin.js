@@ -214,7 +214,7 @@ window.examPinyin=[
 "在{zài}山{shān}上{shang}",
 "花{huā}特别{tèbié}多{duō}",
 "可以{kěyǐ}坐{zuò}船{chuán}",
-"爷爷{Yéye}在{zài}一{yí}个{gè}小学{xiǎoxué}旁边{pángbiān}开{kāi}了{le}家{jiā}饭店{fàndiàn}，只{zhǐ}卖{mài}面条儿{miàntiáor}、鸡腿{jītuǐ}和{hé}羊肉{yángròu}包子{bāozi}，孩子们{háizimen}放学{fàngxué}后{hòu}都会{dūhuì}去{qù}那儿{nàr}买{mǎi}吃{chī}的{de}。",
+"爷爷{Yéye}在{zài}一{yí}个{gè}小学{xiǎoxué}旁边{pángbiān}开{kāi}了{le}家{jiā}饭店{fàndiàn}，只{zhǐ}卖{mài}面条儿{miàntiáor}、鸡腿{jītuǐ}和{hé}羊肉{yángròu}包子{bāozi}，孩子们{háizimen}放学{fàngxué}后{hòu}都{dōu}会{huì}去{qù}那儿{nàr}买{mǎi}吃{chī}的{de}。",
 "关于{Guānyú}那{nà}家{jiā}饭店{fàndiàn}，可以{kěyǐ}知道{zhīdào}什么{shénme}？",
 "没有{méiyǒu}菜单{càidān}",
 "在{zài}校园{xiàoyuán}里{li}",
