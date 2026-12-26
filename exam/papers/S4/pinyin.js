@@ -250,7 +250,7 @@ window.examPinyin=[
 "A：明天{Míngtiān}就{jiù}要{yào}面试{miànshì}了{le}，我{wǒ}感觉{gǎnjué}自己{zìjǐ}还{hái}没{méi}准备{zhǔnbèi}好{hǎo}。\nB：别{Bié}担心{dānxīn}，表现{biǎoxiàn}得{de}（　）点儿{diǎnr}，你{nǐ}肯定{kěndìng}能{néng}行{xíng}。",
 "A：昨晚{Zuówǎn}的{de}京剧{jīngjù}演出{yǎnchū}邀请{yāoqǐng}了{le}许多{xǔduō}有名{yǒumíng}的{de}演员{yǎnyuán}，特别{tèbié}好看{hǎokàn}。\nB：早{Zǎo}知道{zhīdào}我{wǒ}就{jiù}和{hé}你{nǐ}一起{yìqǐ}去{qù}了{le}，真{zhēn}是{shì}太{tài}（　）了{le}。",
 "A：你{Nǐ}的{de}小{xiǎo}猫{māo}脾气{píqi}真{zhēn}好{hǎo}，可以{kěyǐ}随便{suíbiàn}让{ràng}人{rén}抱{bào}。\nB：可能{Kěnéng}是{shì}因为{yīnwèi}它{tā}刚{gāng}吃{chī}饱{bǎo}，（　）比较{bǐjiào}好{hǎo}，平时{píngshí}才{cái}不{bú}这样{zhèyàng}呢{ne}。",
-"最近{Zuìjìn}气温{qìwēn}变{biàn}得{de}太{tài}快{kuài}了{le}！昨天{Zuótiān}最{zuì}高{gāo}温度{wēndù}才{cái}10℃，我{wǒ}穿着{chuānzhuó}厚{hòu}外套{wàitào}都{dōu}觉得{juéde}冷{lěng}，今天{jīntiān}最{zuì}高温{gāowēn}竟然{jìngrán}达到{dádào}了{le}25℃，虽然{suīrán}我{wǒ}只{zhǐ}穿{chuān}了{le}一{yí}件{jiàn}衬衫{chènshān}，但{dàn}还是{háishi}热{rè}得{de}直{zhí}出汗{chūhàn}。",
+"最近{Zuìjìn}气温{qìwēn}变{biàn}得{de}太{tài}快{kuài}了{le}！昨天{Zuótiān}最{zuì}高{gāo}温度{wēndù}才{cái}10℃，我{wǒ}穿着{chuānzhe}厚{hòu}外套{wàitào}都{dōu}觉得{juéde}冷{lěng}，今天{jīntiān}最{zuì}高温{gāowēn}竟然{jìngrán}达到{dádào}了{le}25℃，虽然{suīrán}我{wǒ}只{zhǐ}穿{chuān}了{le}一{yí}件{jiàn}衬衫{chènshān}，但{dàn}还是{háishi}热{rè}得{de}直{zhí}出汗{chūhàn}。",
 "最近{Zuìjìn}：",
 "多{duō}云{yún}",
 "常常{chángcháng}下{xià}雪{xuě}",
@@ -356,5 +356,5 @@ window.examPinyin=[
 "正式{zhèngshì}",
 "她{Tā}今天{jīntiān}要{yào}拍{pāi}工作{gōngzuò}照{zhào}，所以{suǒyǐ}穿{chuān}得{de}很{hěn}正式{zhèngshì}。",
 "请{Qǐng}写{xiě}一{yì}篇{piān}不{bù}少{shǎo}于{yú}80字{zì}的{de}短文{duǎnwén}，介绍{jièshào}一下{yíxià}你{nǐ}最{zuì}难忘{nánwàng}的{de}一{yí}次{cì}旅行{lǚxíng}。",
-"去年{Qùnián}暑假{shǔjià}，我{wǒ}和{hé}妈妈{māma}一起{yìqǐ}去{qù}了{le}京都{Jīngdū}，那{nà}是{shì}我{wǒ}最{zuì}难忘{nánwàng}的{de}一{yí}次{cì}旅行{lǚxíng}。我们{Wǒmen}参观{cānguān}了{le}很{hěn}多{duō}有名{yǒumíng}的{de}寺庙{sìmiào}，还{hái}穿着{chuānzhuó}漂亮{piàoliang}的{de}衣服{yīfu}拍{pāi}了{le}照片{zhàopiàn}。虽然{Suīrán}那{nà}几{jǐ}天{tiān}天气{tiānqì}特别{tèbié}热{rè}，走路{zǒulù}走{zǒu}得{de}很{hěn}累{lèi}，但是{dànshì}我们{wǒmen}聊{liáo}了{le}很{hěn}多{duō}，也{yě}吃{chī}了{le}不{bù}少{shǎo}好吃{hǎochī}的{de}东西{dōngxi}。回{Huí}家{jiā}以后{yǐhòu}，我{wǒ}常常{chángcháng}看{kàn}那些{nàxiē}照片{zhàopiàn}。我{Wǒ}希望{xīwàng}以后{yǐhòu}还{hái}能{néng}和{hé}妈妈{māma}一起{yìqǐ}去{qù}旅行{lǚxíng}。"
+"去年{Qùnián}暑假{shǔjià}，我{wǒ}和{hé}妈妈{māma}一起{yìqǐ}去{qù}了{le}京都{Jīngdū}，那{nà}是{shì}我{wǒ}最{zuì}难忘{nánwàng}的{de}一{yí}次{cì}旅行{lǚxíng}。我们{Wǒmen}参观{cānguān}了{le}很{hěn}多{duō}有名{yǒumíng}的{de}寺庙{sìmiào}，还{hái}穿着{chuānzhe}漂亮{piàoliang}的{de}衣服{yīfu}拍{pāi}了{le}照片{zhàopiàn}。虽然{Suīrán}那{nà}几{jǐ}天{tiān}天气{tiānqì}特别{tèbié}热{rè}，走路{zǒulù}走{zǒu}得{de}很{hěn}累{lèi}，但是{dànshì}我们{wǒmen}聊{liáo}了{le}很{hěn}多{duō}，也{yě}吃{chī}了{le}不{bù}少{shǎo}好吃{hǎochī}的{de}东西{dōngxi}。回{Huí}家{jiā}以后{yǐhòu}，我{wǒ}常常{chángcháng}看{kàn}那些{nàxiē}照片{zhàopiàn}。我{Wǒ}希望{xīwàng}以后{yǐhòu}还{hái}能{néng}和{hé}妈妈{māma}一起{yìqǐ}去{qù}旅行{lǚxíng}。"
 ];
