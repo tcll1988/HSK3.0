@@ -1,5 +1,5 @@
 {
-  "release": "20261226-examples-10-rerecorded",
+  "release": "20261231-examples-rerecorded-35",
   "createdAt": "2026-11-20T08:10:43.248654+00:00",
   "recordingCount": 975,
   "explanationExamples": 859,
@@ -3970,14 +3970,13 @@
       "path": "audio/examples/r3-016-1.mp3",
       "text": "今天比较冷。",
       "pinyin": "Jīntiān bǐjiào lěng.",
-      "sha256": "b4acc765faa2d9d1e38a6478a9ecdaaeee216e7acc04f2b22145a43e5357aeec",
-      "bytes": 34988,
-      "seconds": 2.1048,
+      "sha256": "bf23f01c5c8d24a69cf0ab25fca41ec149cfb270f655f86cb664406402901310",
+      "bytes": 34989,
+      "seconds": 2.16,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "r3-016-2",
@@ -4150,14 +4149,13 @@
       "path": "audio/examples/r3-022-2.mp3",
       "text": "其实我不喜欢吃鱼。",
       "pinyin": "Qíshí wǒ bù xǐhuan chī yú.",
-      "sha256": "9c5ecd6ce90a7c28bb32df0a4304f7edec4a3a78bb09242863da83fb12892d1d",
-      "bytes": 59948,
-      "seconds": 3.6646,
+      "sha256": "a5d6be369826b17caf6c1f2ef4babae242925709eecdca933fdc292e19338a9c",
+      "bytes": 52269,
+      "seconds": 3.24,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "r3-023-1",
@@ -6476,14 +6474,13 @@
       "path": "audio/examples/r4-030-1.mp3",
       "text": "他说不定已经到了。",
       "pinyin": "Tā shuōbudìng yǐjīng dào le.",
-      "sha256": "e5f09f6b8e67b5ba0b13ac9f85f7b490aa74bdb3f2dc27cb96f022d4214b3c46",
-      "bytes": 54188,
-      "seconds": 3.2952,
+      "sha256": "a88d78e3055eb4e8363055edf8db26b843282c4f75064fe9fe073006b2b1b5b0",
+      "bytes": 59181,
+      "seconds": 3.672,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "same_dictionary_pronunciation_of_sentence"
+      "contentMatch": "same_dictionary_pronunciation_of_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "r4-031-1",
@@ -7137,14 +7134,13 @@
       "path": "audio/examples/r4-065-2.mp3",
       "text": "没有人不喜欢他。",
       "pinyin": "Méiyǒu rén bù xǐhuan tā.",
-      "sha256": "d85443f90104d2c9aae3fc671631f29fbf1a3230b3603851d2151373fc8ff9d9",
-      "bytes": 42284,
-      "seconds": 2.5532,
+      "sha256": "737108d3ee895ee5949fb418e4be8e647b9800a3c4b472adfbaaff97156d952a",
+      "bytes": 45357,
+      "seconds": 2.808,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "r4-066-1",
@@ -8278,14 +8274,13 @@
       "path": "audio/examples/r5-025-2.mp3",
       "text": "他高兴得不得了。",
       "pinyin": "Tā gāoxìng de bùdéliǎo.",
-      "sha256": "58713072821385cbe33e2570575e7ef019f69f3af9b521735775c3ca111ec119",
-      "bytes": 52268,
-      "seconds": 3.1809,
+      "sha256": "23580a9f8e02443f8295e81aafaa5348ba0b8cc36db9986d8bbb6e1c341b7f55",
+      "bytes": 45357,
+      "seconds": 2.808,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "requested_readings_match_ASR_homophone_substitutions"
+      "contentMatch": "requested_readings_match_ASR_homophone_substitutions",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "r5-026-1",
@@ -8789,14 +8784,13 @@
       "path": "audio/examples/r5-052-2.mp3",
       "text": "大家把他当作自己的哥哥。",
       "pinyin": "Dàjiā bǎ tā dàngzuò zìjǐ de gēge.",
-      "sha256": "004f931b2ba0792c19896d55e1908f76cc6fcc1fffad61f1337e26e7fbdd261b",
-      "bytes": 68396,
-      "seconds": 4.1924,
+      "sha256": "442bee807ac543dcdc696c8fcbb548ba336a11c5b3d7e67e6ff900746e34c9d7",
+      "bytes": 66861,
+      "seconds": 4.152,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "same_dictionary_pronunciation_of_sentence"
+      "contentMatch": "requested_readings_match_ASR_homophone_substitutions",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "r5-053-1",
@@ -8849,14 +8843,13 @@
       "path": "audio/examples/r5-055-1.mp3",
       "text": "我的自行车被人给骑走了。",
       "pinyin": "Wǒ de zìxíngchē bèi rén gěi qí zǒu le.",
-      "sha256": "22d4eec2767a1d9c03a74c7db8751ea9ef4c24e3ecda3c90ac2b8ec17c04641d",
-      "bytes": 61100,
-      "seconds": 3.7389,
+      "sha256": "e7d0533b2807e292a5c18e5414b844ea9f6829b6e0d4f0b2f0ed05934d262511",
+      "bytes": 66477,
+      "seconds": 4.128,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "r5-056-1",
@@ -8894,14 +8887,13 @@
       "path": "audio/examples/r5-058-1.mp3",
       "text": "一旦决定了，就不要后悔。",
       "pinyin": "Yídàn juédìng le, jiù búyào hòuhuǐ.",
-      "sha256": "8d38a60f17849650331bdc76e51b97f085b31c0daaf0c959a186e198efcdb42d",
-      "bytes": 62636,
-      "seconds": 3.8334,
+      "sha256": "f884ecd21e79be2c3bfdd609d0994adb98e935c1bfe9be2abceff700347853a1",
+      "bytes": 76077,
+      "seconds": 4.728,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "r5-059-1",
@@ -8939,14 +8931,13 @@
       "path": "audio/examples/r5-061-1.mp3",
       "text": "快走吧，不然就赶不上车了。",
       "pinyin": "Kuài zǒu ba, bùrán jiù gǎn bú shàng chē le.",
-      "sha256": "83ae6c8d456d0a4452f8b627e86fc910fbb79156cd74adf676687592d51a2425",
-      "bytes": 76460,
-      "seconds": 4.6974,
+      "sha256": "7dae56cc7edfa8eaa0fe0ec4be5ce76a1be9e4f6f785814c29245a48483f6c52",
+      "bytes": 85293,
+      "seconds": 5.304,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "r5-062-1",
@@ -9044,14 +9035,13 @@
       "path": "audio/examples/r5-068-1.mp3",
       "text": "没有你的帮助，就没有我的今天。",
       "pinyin": "Méiyǒu nǐ de bāngzhù, jiù méiyǒu wǒ de jīntiān.",
-      "sha256": "a7a7b6b74b9b3cf85901003c9e5abc6901c14cebefe78bc97f6781e1ac5535e4",
-      "bytes": 79532,
-      "seconds": 4.8746,
+      "sha256": "a6d0f83533a8709d752e829956429c458eea48247ee5b54ef2762e8000946cc0",
+      "bytes": 99117,
+      "seconds": 6.168,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "r5-069-1",
@@ -9329,14 +9319,13 @@
       "path": "audio/examples/r6-010-1.mp3",
       "text": "听到这个消息，她不禁哭了起来。",
       "pinyin": "Tīng dào zhège xiāoxi, tā bùjīn kū le qǐlái.",
-      "sha256": "c1295a9b296d2752e7d3264db2b499b68460356ecea406be881e1704dbd662e7",
-      "bytes": 84524,
-      "seconds": 5.2027,
+      "sha256": "fd4557a44b4af619e92249fbd52b0cafdb55887e2bb7482135468b0bf6a94497",
+      "bytes": 96045,
+      "seconds": 5.976,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "same_dictionary_pronunciation_of_sentence"
+      "contentMatch": "requested_readings_match_ASR_homophone_substitutions",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "r6-010-2",
@@ -9389,14 +9378,13 @@
       "path": "audio/examples/r6-012-2.mp3",
       "text": "等了很久，车总算来了。",
       "pinyin": "Děng le hěn jiǔ, chē zǒngsuàn lái le.",
-      "sha256": "4c34bf5b584574e609997ea4a27b98b324d9d1004429fefd54f256c54880110d",
-      "bytes": 73004,
-      "seconds": 4.4691,
+      "sha256": "8340fed9645df336fa70b44ce3fa1541e8321de207c5847d53ea520ad240e053",
+      "bytes": 74541,
+      "seconds": 4.632,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "r6-013-1",
@@ -9539,14 +9527,13 @@
       "path": "audio/examples/r6-020-1.mp3",
       "text": "你去也好，不去也好，都得告诉我。",
       "pinyin": "Nǐ qù yěhǎo, bú qù yěhǎo, dōu děi gàosu wǒ.",
-      "sha256": "77f14de48798c802e04a57423112852adfeadd1415d10be957ff1f0ac3f9764e",
-      "bytes": 82604,
-      "seconds": 5.0683,
+      "sha256": "f56252c5a3982549b130b7a7c86338a628241f94349bee12091c998891eab500",
+      "bytes": 98733,
+      "seconds": 6.144,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "r6-020-2",
@@ -9794,14 +9781,13 @@
       "path": "audio/examples/r6-034-2.mp3",
       "text": "瞧把孩子冻得！",
       "pinyin": "Qiáo bǎ háizi dòng de!",
-      "sha256": "5daab006ae229bf3928456dbee4980d3ce127c4fef7380fbd17b79f440536ee4",
-      "bytes": 49580,
-      "seconds": 3.0105,
+      "sha256": "17e0bf1abf14100f77cc8cc0a84f5ba2b97b4fc0e4b5fcc750a4e5adde788fb0",
+      "bytes": 41133,
+      "seconds": 2.544,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "requested_readings_match_ASR_homophone_substitutions"
+      "contentMatch": "requested_readings_match_ASR_homophone_substitutions",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "r6-035-1",
@@ -10320,14 +10306,13 @@
       "path": "audio/examples/r79-008-3.mp3",
       "text": "今天报上有一则重要新闻。",
       "pinyin": "Jīntiān bào shàng yǒu yī zé zhòngyào xīnwén.",
-      "sha256": "560fae30bdbd6cb87eab79f5f216ffea30a286e8548ead5a78bdf8e7b0a83e09",
-      "bytes": 76076,
-      "seconds": 4.6673,
+      "sha256": "f3b718735eedf414e726c7f62def2d2b33cdd88d0d9f96f27f6485b59c8394f0",
+      "bytes": 71469,
+      "seconds": 4.44,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "r79-009-1",
@@ -10472,14 +10457,13 @@
       "path": "audio/examples/r79-013-1.mp3",
       "text": "会议九点开始，届时请准时参加。",
       "pinyin": "Huìyì jiǔ diǎn kāishǐ, jièshí qǐng zhǔnshí cānjiā.",
-      "sha256": "f2ef8b90e5d9e5f42c7f849480ab7ff43b2189e5a1e73f374daaaaaa8696b059",
-      "bytes": 104876,
-      "seconds": 6.4772,
+      "sha256": "a39ad8a55f5c2f84149d00b1bae9c72726f5db2e9d4a0a28004fe8ec35d8ef8c",
+      "bytes": 110637,
+      "seconds": 6.888,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "contentMatch": "requested_readings_match_ASR_homophone_substitutions",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "r79-013-2",
@@ -10847,14 +10831,13 @@
       "path": "audio/examples/r79-022-3.mp3",
       "text": "带把伞吧，以防下雨。",
       "pinyin": "Dài bǎ sǎn ba, yǐ fáng xià yǔ.",
-      "sha256": "83fb2d1220b516550126a4cd362d5f82099d2c5e2b05942e285f5de2aa57d802",
-      "bytes": 51500,
-      "seconds": 3.1279,
+      "sha256": "2602e9c3c19d6dd96029a937957f0f731dd2a427462f95053f25bbc815dff754",
+      "bytes": 59949,
+      "seconds": 3.72,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "r79-023-1",
@@ -10878,14 +10861,13 @@
       "path": "audio/examples/r79-023-2.mp3",
       "text": "这个问题影响到全国乃至全世界。",
       "pinyin": "Zhège wèntí yǐngxiǎng dào quán guó nǎizhì quán shìjiè.",
-      "sha256": "30f141326968c581bb7727979dfa187a54a32a8944e49468d4f0b3c8dee87f5a",
-      "bytes": 95660,
-      "seconds": 5.892,
+      "sha256": "9fd0fc730f2b0331ea88d159cef0670553abae1b93a1c16aabf8e56bf6b75116",
+      "bytes": 94509,
+      "seconds": 5.88,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "r79-023-3",
@@ -11598,14 +11580,13 @@
       "path": "audio/examples/r79-056-1.mp3",
       "text": "退一步说，就算他错了，你也不应该骂他。",
       "pinyin": "Tuì yí bù shuō, jiùsuàn tā cuò le, nǐ yě bù yīnggāi mà tā.",
-      "sha256": "e0fd3f73d65f0c11d3e95a4d7c8ea6ff8e3b751a519f986d9f30064a78cfd209",
-      "bytes": 98348,
-      "seconds": 6.0652,
+      "sha256": "c51c55866220c9b113adc0b4d03e9a8514a68b5d48d9a2d64f28521e33f25580",
+      "bytes": 118701,
+      "seconds": 7.392,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "r79-057-1",
@@ -11988,14 +11969,13 @@
       "path": "audio/examples/r79-077-1.mp3",
       "text": "该学习就学习，该玩就玩。",
       "pinyin": "Gāi xuéxí jiù xuéxí, gāi wán jiù wán.",
-      "sha256": "9052c0d0d5b4fec869d922e684bd62c0257a698cde083199a23c7692e95e3d92",
-      "bytes": 66092,
-      "seconds": 4.0498,
+      "sha256": "2caa21b5763c55aff64ebd21c945af5766fffaec096c2ddf0e1ae628d8304b67",
+      "bytes": 78765,
+      "seconds": 4.896,
       "precision": "fp32",
-      "numSteps": 8,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "numSteps": 4,
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "r79-078-1",
@@ -12138,14 +12118,13 @@
       "path": "audio/examples/r79-087-1.mp3",
       "text": "一年学好汉语，谈何容易！",
       "pinyin": "Yì nián xué hǎo Hànyǔ, tán hé róngyì!",
-      "sha256": "c1ed73068246ade4e1518299338b9bd52a8e671758dba4d854189192aa17b506",
-      "bytes": 92972,
-      "seconds": 5.714,
+      "sha256": "ffb8910156f5f1928661c28748100fd497d6954f2030cd418f20192edf9c3d24",
+      "bytes": 87597,
+      "seconds": 5.448,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "r79-088-1",
@@ -12439,14 +12418,13 @@
       "path": "audio/examples/r79-103-1.mp3",
       "text": "与其在家闲着，我宁愿出去工作。",
       "pinyin": "Yǔqí zài jiā xián zhe, wǒ nìngyuàn chūqù gōngzuò.",
-      "sha256": "0c02e252b6d3dee64d4a749cbf93cafd7dee3e177c94a9f7406ba7256644972b",
-      "bytes": 84524,
-      "seconds": 5.1878,
+      "sha256": "14687a058d92f3ffa83dde1dcd361b8d5d18c902576984663ba670e6dcf69217",
+      "bytes": 89517,
+      "seconds": 5.568,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "r79-104-1",
@@ -12454,14 +12432,13 @@
       "path": "audio/examples/r79-104-1.mp3",
       "text": "这件衣服好看倒是好看，就是太贵了。",
       "pinyin": "Zhè jiàn yīfu hǎokàn dàoshì hǎokàn, jiùshì tài guì le.",
-      "sha256": "b0f804f7527ce6ee64f4e5bf53944cc9f727db6acf00e91b553970be4abece34",
-      "bytes": 96812,
-      "seconds": 5.9544,
+      "sha256": "933953b9886b67a75d3e473b1e47e0104ef443a3e4bf35e1cd666b56880357ab",
+      "bytes": 114093,
+      "seconds": 7.104,
       "precision": "int8",
-      "numSteps": 8,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "numSteps": 4,
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "r79-105-1",
@@ -12544,14 +12521,13 @@
       "path": "audio/examples/r79-110-1.mp3",
       "text": "幸亏你提醒了我，不然我就忘了。",
       "pinyin": "Xìngkuī nǐ tíxǐng le wǒ, bùrán wǒ jiù wàng le.",
-      "sha256": "1b9b936fbb8121d78f755ea9f1f32c2f49c74eed7aa1c722090a432790c5fb5a",
-      "bytes": 79916,
-      "seconds": 4.9063,
+      "sha256": "17e53f33cae0d4a4f51a2aafd4efd5fca91a10108645aa9deb30dd32e0ed7bb4",
+      "bytes": 98733,
+      "seconds": 6.144,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "r79-111-1",
@@ -12559,14 +12535,13 @@
       "path": "audio/examples/r79-111-1.mp3",
       "text": "纵然困难再大，我们也不会放弃。",
       "pinyin": "Zòngrán kùnnan zài dà, wǒmen yě bú huì fàngqì.",
-      "sha256": "c30bcfb09a633778419d9e1fbe3715f586779cec2e5983448404863095d00b33",
-      "bytes": 87980,
-      "seconds": 5.4152,
+      "sha256": "2de089ccb8927fb2751c4cf2310afa22cdd0659c93e66afd425aeb7dc28d4f8b",
+      "bytes": 102573,
+      "seconds": 6.384,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "r79-112-1",
@@ -12634,14 +12609,13 @@
       "path": "audio/examples/r79-116-1.mp3",
       "text": "这个字连老师都不认识，更不用说学生了。",
       "pinyin": "Zhège zì lián lǎoshī dōu bú rènshi, gèng búyòng shuō xuéshēng le.",
-      "sha256": "d2a078538396307625f606178456315372cc9387743ff8cb76bbb296a1031dab",
-      "bytes": 95660,
-      "seconds": 5.8929,
+      "sha256": "12dbf5587ba3ecc013ed59875e28e4ca8202a739d577ae4e1471594ab78ad189",
+      "bytes": 118701,
+      "seconds": 7.392,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "r79-117-1",
@@ -12649,14 +12623,13 @@
       "path": "audio/examples/r79-117-1.mp3",
       "text": "大人尚且搬不动，何况孩子呢？",
       "pinyin": "Dàren shàngqiě bān bú dòng, hékuàng háizi ne?",
-      "sha256": "65d984d9acf945590504371076b2b1e20525f66c2f370bb57a0188809c333d7c",
-      "bytes": 75308,
-      "seconds": 4.6244,
+      "sha256": "df440724417dc218f4f8ae7ceed40a3119f23984ec57b14a97f853870ec9cbac",
+      "bytes": 94509,
+      "seconds": 5.88,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "r79-118-1",
@@ -12799,14 +12772,13 @@
       "path": "audio/examples/r79-127-1.mp3",
       "text": "这本书不但内容丰富，而且因为语言简单，连初学者也能看懂。",
       "pinyin": "Zhè běn shū búdàn nèiróng fēngfù, érqiě yīnwèi yǔyán jiǎndān, lián chū xuézhě yě néng kàn dǒng.",
-      "sha256": "692f362079f67af6109a1be244ce2d33fc6cfa9afa8c543b8ed061f4be8f53e1",
-      "bytes": 173228,
-      "seconds": 10.7513,
+      "sha256": "6af0745c70e6ab3946a899e1f6bd21c7f7afb5f14c801140f817453eddb73e8e",
+      "bytes": 192813,
+      "seconds": 12.024,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "r79-128-1",
@@ -13849,14 +13821,13 @@
       "path": "audio/examples/g4-06.mp3",
       "text": "即使明天下雨，我们也要去。",
       "pinyin": "Jíshǐ míngtiān xià yǔ, wǒmen yě yào qù.",
-      "sha256": "7adea429f37d288d932d01ab36fdec624c3eb9047ab5d26d9fa2d6c594e33837",
-      "bytes": 87980,
-      "seconds": 5.423,
+      "sha256": "e8ac0e5b172e7849f719273fb12c6fd64c133173f28f79f113f4103315821284",
+      "bytes": 86829,
+      "seconds": 5.4,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "g4-07",
@@ -14074,14 +14045,13 @@
       "path": "audio/examples/g5-04.mp3",
       "text": "万一下雨，我们就改天再去。",
       "pinyin": "Wànyī xià yǔ, wǒmen jiù gǎitiān zài qù.",
-      "sha256": "3cc65ed64f2a38dd5cf118462a34abe4ca1d3ceb29c14ef2b04d55d9957dc81e",
-      "bytes": 71468,
-      "seconds": 4.3856,
+      "sha256": "a9e58ea67beabc00f05ebfab683934f0d78be930fa1fdd446c8bbab29fc0e7f4",
+      "bytes": 68397,
+      "seconds": 4.248,
       "precision": "int8",
-      "numSteps": 8,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "numSteps": 4,
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "g5-05",
@@ -14464,14 +14434,13 @@
       "path": "audio/examples/g7-02.mp3",
       "text": "我宁可走路去，也不坐他的车。",
       "pinyin": "Wǒ nìngkě zǒulù qù, yě bú zuò tā de chē.",
-      "sha256": "1bb7ef4880564d401cbacf94d52a97930bda860796f4bda8bfd646afac803186",
-      "bytes": 84140,
-      "seconds": 5.1824,
+      "sha256": "5c3cbbd4150e0405124cd78a32498ff9112e32f1552600de15ac36c90b0eead8",
+      "bytes": 86829,
+      "seconds": 5.4,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "g7-03",
@@ -14569,14 +14538,13 @@
       "path": "audio/examples/g7-09.mp3",
       "text": "这件事非得你亲自去才行。",
       "pinyin": "Zhè jiàn shì fēiděi nǐ qīnzì qù cái xíng.",
-      "sha256": "a6921662c64e7e1acdbae9cbdd44d5f62f98660856095eef05d140e51764fd58",
-      "bytes": 94124,
-      "seconds": 5.8071,
+      "sha256": "13121f671b4db10ccdc018898a8da3986ca5334b5017d67b9682bb94aad6a7b9",
+      "bytes": 82221,
+      "seconds": 5.112,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "g7-10",
@@ -14599,14 +14567,13 @@
       "path": "audio/examples/g7-11.mp3",
       "text": "我不去，一来没时间，二来也不感兴趣。",
       "pinyin": "Wǒ bú qù, yī lái méi shíjiān, èr lái yě bù gǎn xìngqù.",
-      "sha256": "72609807b16f407aae8d2417b11be8d2f4025cb9a941c0ad0578876d0075fe57",
-      "bytes": 85292,
-      "seconds": 5.243,
+      "sha256": "4a758f37b1b9d803eb8d7559f23c735cfcfbcfba0935f4418e0018b786d0ae8f",
+      "bytes": 122925,
+      "seconds": 7.656,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "g7-12",
@@ -14629,14 +14596,13 @@
       "path": "audio/examples/g7-13.mp3",
       "text": "所谓“入乡随俗”，就是到了一个地方就要按照那里的习惯做事。",
       "pinyin": "Suǒwèi“Rù xiāng suí sú”, jiùshì dào le yí gè dìfang jiù yào ànzhào nàlǐ de xíguàn zuò shì.",
-      "sha256": "d9ae419ba6bd9d1574387e6fb89ffa58e175b21e9c878a793291baae0f61d281",
-      "bytes": 149036,
-      "seconds": 9.2369,
+      "sha256": "a2f2be2ee139181aca654918a6a564c1933f68584821d906ad255001f46e6647",
+      "bytes": 176685,
+      "seconds": 11.016,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     },
     {
       "id": "g7-14",
@@ -14644,14 +14610,13 @@
       "path": "audio/examples/g7-14.mp3",
       "text": "别看他年纪小，懂的东西可不少。",
       "pinyin": "Biékàn tā niánjì xiǎo, dǒng de dōngxi kě bù shǎo.",
-      "sha256": "365b6e1f3d6cb508c4b5702cd7cd6f3ec9fa60572eb9a42fb84bea00b8eec340",
-      "bytes": 91436,
-      "seconds": 5.6242,
+      "sha256": "b70bae80d88b7cc90af277e53a737c552a564afe5e4644ee99239c1034184e9f",
+      "bytes": 102189,
+      "seconds": 6.36,
       "precision": "int8",
       "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "same_dictionary_pronunciation_of_sentence"
+      "contentMatch": "requested_readings_match_ASR_homophone_substitutions",
+      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
     }
   ]
 }
