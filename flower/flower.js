@@ -421,6 +421,7 @@
       parts[d.w] = { node: q('node'), top: q('top'), stem: q('stem'), leaf: q('leaf') };
     }
     place();
+    paint(); // 画面の向きを変えたときも、咲いた花はそのまま
   }
 
   /* ── いまの場面 ── map 全体 / ask 意味 / nuru / tsuku / kiku / say */
