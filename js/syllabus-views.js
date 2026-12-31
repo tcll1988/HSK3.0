@@ -23,6 +23,7 @@
     var grammarQuery = "";
     var grammarScope = "current";
     var WORD_LIMIT = 24;
+    var writing = window.HSK_WRITE.create(Object.assign({}, ctx, { isLearned: isLearned, toggleLearned: toggleLearned }));
 
     function levelLabel(key) { return "HSK " + S.levelText(key); }
 
@@ -65,7 +66,7 @@
       var panel = el("section", "panel kanji");
       panel.setAttribute("data-kanji-panel", "");
       var body = el("div", "kanji-body");
-      var dialog = renderKanjiDialog();
+      var dialog = renderKanjiDialog(function (ch) { writing.one(panel, ch, draw); });
       var repaint = null;   // redraws the grid only (the dialog stays open)
 
       function draw() {
@@ -96,6 +97,7 @@
         });
         body.appendChild(tabs);
 
+        if (kind === "write") body.appendChild(writing.startCard(panel, key, draw));
         body.appendChild(renderLookup());
 
         var tools = el("div", "kanji-tools");
@@ -117,6 +119,13 @@
           ? "読める字（認読字）は、見て読みと意味が分かればよい字です。字をタップすると、その字を使う単語と音声を確認できます。"
           : "書ける字（書写字）は、手で書けるようにする字です。" + (keys.write === "1-2" ? "1級と2級の書写字は、大綱では一つの表になっています。" : "")));
         about.appendChild(el("p", null, "出典：新版HSK考試大綱「漢字大綱」" + levelLabel(key) + (kind === "read" ? " 認読字" : " 書写字") + "（" + pagesText(list.pages) + "）"));
+        if (kind === "write") {
+          var credit = el("p", null, "書き順のデータ：animCJK（Arphic Public License）、Hanzi Writer（MIT License）。");
+          var licence = el("a", null, "ライセンス");
+          licence.href = "licenses/README.md";
+          credit.appendChild(licence);
+          about.appendChild(credit);
+        }
         body.appendChild(about);
 
         function paint() {
@@ -207,7 +216,8 @@
       return parts.join(" · ");
     }
 
-    function renderKanjiDialog() {
+    /* practise(ch) は「指で書いてみる」を押したとき。書写字にだけ出します。 */
+    function renderKanjiDialog(practise) {
       var node = el("dialog", "kanji-dialog");
       node.setAttribute("aria-labelledby", "kanji-dialog-title");
       var hooks = {};
@@ -263,6 +273,20 @@
           marks.appendChild(button);
         });
         node.appendChild(marks);
+
+        if (info.write) {
+          var write = el("button", "secondary-button kanji-write");
+          write.type = "button";
+          write.setAttribute("data-kanji-write", "");
+          write.appendChild(ui.icon("practice"));
+          write.appendChild(el("span", null, "指で書いてみる"));
+          write.addEventListener("click", function () {
+            hooks = {};
+            node.close();
+            practise(ch);
+          });
+          node.appendChild(write);
+        }
 
         var words = S.wordsWithChar(ctx.vocab, ch);
         node.appendChild(el("h3", "kanji-words-title", "この字を使う単語 · " + words.length + " 語"));

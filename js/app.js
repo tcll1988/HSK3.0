@@ -19,9 +19,13 @@
   function levelName(n) { return n === 7 ? "7–9" : String(n); }
   var entriesById = new Map(vocab.map(function (entry) { return [entry.id, entry]; }));
   var knownChars = new Set();
+  var writeChars = new Set();
   ["read", "write"].forEach(function (kind) {
     Object.keys(window.HSK_CHARS[kind]).forEach(function (key) {
-      Array.from(window.HSK_CHARS[kind][key].chars).forEach(function (ch) { knownChars.add(ch); });
+      Array.from(window.HSK_CHARS[kind][key].chars).forEach(function (ch) {
+        knownChars.add(ch);
+        if (kind === "write") writeChars.add(ch);
+      });
     });
   });
   var practiceLevels = new Map((window.HSK_GRAMMAR_PRACTICE || []).map(function (item) { return [item.id, item.level]; }));
@@ -174,10 +178,19 @@
       });
       return { tab: data.tab === "practice" ? "practice" : "list", notes: data.notes !== false, count: data.count === "all" ? "all" : 10, sessions: sessions };
     }
+    /* 書く練習：字 -> 復習の記録（単語の復習と同じ形）。大綱の書写字だけを残します。 */
+    function writingRecords(value) {
+      var today = window.HSK_STUDY.todayKey();
+      var records = {};
+      Object.keys(object(value)).forEach(function (ch) {
+        if (writeChars.has(ch) && Object.keys(object(value[ch])).length) records[ch] = window.HSK_STUDY.sanitizeReview(value[ch], today);
+      });
+      return records;
+    }
     var state = {
       level: Number.isInteger(saved.level) && saved.level >= 1 && saved.level <= 7 ? saved.level : 1,
       view: validView(saved.view) ? saved.view : "list",
-      kanji: { read: chars(object(saved.kanji).read), write: chars(object(saved.kanji).write) },
+      kanji: { read: chars(object(saved.kanji).read), write: chars(object(saved.kanji).write), writing: writingRecords(object(saved.kanji).writing) },
       grammar: grammarPractice(saved.grammar),
       lastPracticeView: validMode(saved.lastPracticeView) ? saved.lastPracticeView : "gloss",
       wrongIds: ids(saved.wrongIds), learnedIds: ids(saved.learnedIds),

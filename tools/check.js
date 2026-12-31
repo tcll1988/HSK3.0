@@ -39,6 +39,39 @@ function walk(dir) {
   });
 }
 
+/* 写字练习：每个书写字都有笔画数据，分组和文件名对得上，许可文件都在。 */
+function checkWriting(root, report) {
+  const context = { window: {}, strokes: {} };
+  context.HSK_STROKES = (part) => Object.assign(context.strokes, part);
+  vm.createContext(context);
+  const run = (file) => vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
+  if (!fs.existsSync(path.join(root, "data/writing.js"))) { report.error("写字", "data/writing.js 不存在。"); return; }
+  run("data/chars.js");
+  run("data/writing.js");
+  const { HSK_CHARS: chars, HSK_WRITING: writing } = context.window;
+  const every = new Set();
+  for (const key of Object.keys(chars.write)) {
+    const list = Array.from(chars.write[key].chars);
+    for (let i = 0; i < list.length; i += writing.size) {
+      const file = "data/strokes/" + key + "_" + String(i / writing.size + 1).padStart(2, "0") + ".js";
+      if (!fs.existsSync(path.join(root, file))) { report.error("写字", file + " 不存在。"); continue; }
+      context.strokes = {};
+      run(file);
+      for (const ch of list.slice(i, i + writing.size)) {
+        every.add(ch);
+        const item = context.strokes[ch];
+        if (!item) { report.error("写字", file + " 里没有「" + ch + "」。书写字表改过以后，请重新运行 tools/strokes/build.py。"); continue; }
+        if (!item.s.length || item.s.length !== item.m.length) report.error("写字", "「" + ch + "」的笔画数据不完整。");
+        if (!!writing.japan[ch] !== !!item.j) report.error("写字", "「" + ch + "」和日本写法的对照，在 data/writing.js 和 " + file + " 里不一致。");
+      }
+    }
+  }
+  for (const ch of Object.keys(writing.japan)) if (!every.has(ch)) report.error("写字", "data/writing.js 里的「" + ch + "」不是书写字。");
+  for (const file of ["ARPHICPL.txt", "animCJK-COPYING.txt", "hanzi-writer-LICENSE.txt", "README.md"]) {
+    if (!fs.existsSync(path.join(root, "licenses", file))) report.error("写字", "licenses/" + file + " 不存在（公开笔画数据必须附上）。");
+  }
+}
+
 function checkFiles(root, data, report) {
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
   for (const match of html.matchAll(/(?:src|href)="([^"#:]+?)(?:\?[^"]*)?"/g)) {
@@ -47,6 +80,7 @@ function checkFiles(root, data, report) {
   for (const file of DATA_FILES.concat(["tools/validate-core.js"])) {
     if (!html.includes(file) && file.startsWith("data/")) report.error("文件", "index.html 没有加载 " + file + "。");
   }
+  checkWriting(root, report);
   if (!Array.isArray(data.vocab)) return;
 
   const used = new Map();
