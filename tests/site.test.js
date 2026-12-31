@@ -169,6 +169,28 @@ test('the node check finds missing, empty, non-MP3 and unused recordings', () =>
   }
 });
 
+test('the node check finds mistakes in the flowers', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hsk-flowers-'));
+  try {
+    for (const file of ['index.html', 'data/vocab.js', 'data/chars.js', 'data/grammar.js', 'data/grammar-ja.js', 'data/grammar-notes.js', 'data/grammar-practice.js']) {
+      fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+      fs.copyFileSync(path.join(ROOT, file), path.join(dir, file));
+    }
+    const flowers = JSON.parse(JSON.stringify(load(['data/flowers.js']).HSK_FLOWERS));
+    flowers[0].words[0].pinyin = 'shōujī';
+    flowers[0].words[1].p = flowers[0].words[2].p;
+    flowers[1].words[0].no = ['テレビ', 'テレビ'];
+    fs.writeFileSync(path.join(dir, 'data/flowers.js'), 'window.HSK_FLOWERS = ' + JSON.stringify(flowers) + ';');
+    const errors = check.run(dir).errors.filter((item) => item.area === '汉字的花').map((item) => item.message).join('\n');
+    assert.match(errors, /「手机」：pinyin 是 shōujī/);
+    assert.match(errors, /「耳机」：位置 p 和「相机」太近/);
+    assert.match(errors, /「电话」：选项要有 3 个/);
+    assert.equal(errors.split('\n').length, 4);   // 拼音改错时，py 也对不上
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('the repository passes the node check', () => {
   const result = check.run(ROOT);
   assert.deepEqual(result.errors, []);

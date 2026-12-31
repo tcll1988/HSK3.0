@@ -1,6 +1,6 @@
 /* 漢字 and 文法 views. Built by app.js with HSK_VIEWS.create(context); uses
- * window.HSK_CHARS, HSK_GRAMMAR, HSK_GRAMMAR_JA, HSK_GRAMMAR_NOTES,
- * HSK_GRAMMAR_PRACTICE and HSK_SYLLABUS. */
+ * window.HSK_CHARS, HSK_FLOWERS (cards that open flower/), HSK_GRAMMAR,
+ * HSK_GRAMMAR_JA, HSK_GRAMMAR_NOTES, HSK_GRAMMAR_PRACTICE and HSK_SYLLABUS. */
 (function () {
   "use strict";
 
@@ -58,6 +58,67 @@
       return index === -1;
     }
 
+    /* ---------- 漢字の花（flower/ のページをひらくカード） ---------- */
+
+    var FLOWER_PETALS = 6;
+
+    function flowerHref(ch) { return "flower/index.html?c=" + encodeURIComponent(ch); }
+
+    function flowerIcon(ch) {
+      var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "-58 -58 116 116");
+      svg.setAttribute("aria-hidden", "true");
+      for (var i = 0; i < FLOWER_PETALS; i += 1) {
+        var petal = document.createElementNS(svg.namespaceURI, "path");
+        petal.setAttribute("d", "M-12-22C-23-34-17-52 0-52C17-52 23-34 12-22Z");
+        petal.setAttribute("transform", "rotate(" + i * 360 / FLOWER_PETALS + ")");
+        svg.appendChild(petal);
+      }
+      var core = document.createElementNS(svg.namespaceURI, "circle");
+      core.setAttribute("r", "33");
+      svg.appendChild(core);
+      var text = document.createElementNS(svg.namespaceURI, "text");
+      text.setAttribute("y", "15");
+      text.textContent = ch;
+      svg.appendChild(text);
+      return svg;
+    }
+
+    /* その級の単語が入っている花。ない級では null。 */
+    function flowerCard(level) {
+      var flowers = (window.HSK_FLOWERS || []).filter(function (flower) {
+        return flower.words.some(function (word) { return word.lv === level; });
+      });
+      if (!flowers.length) return null;
+      var saved = {};
+      try { saved = JSON.parse(localStorage.getItem("hsk3-flower-v1")) || {}; } catch (error) {}
+      var card = el("section", "flower-card");
+      card.setAttribute("data-flower-card", "");
+      card.appendChild(el("h3", null, "漢字の花"));
+      card.appendChild(el("p", null, "1つの字から、単語が花のようにひらきます。"));
+      var list = el("div", "flower-links");
+      flowers.forEach(function (flower) {
+        var link = el("a", "flower-link");
+        link.href = flowerHref(flower.ch);
+        link.setAttribute("data-flower", flower.ch);
+        link.appendChild(flowerIcon(flower.ch));
+        var record = saved[flower.ch];
+        var open = record && record.done ? flower.words.filter(function (word) { return record.done[word.hanzi]; }).length : 0;
+        var copy = el("span", "flower-copy");
+        var name = el("strong", null, "「");
+        var glyph = el("span", "flower-glyph", flower.ch);
+        glyph.lang = "zh-CN";
+        name.appendChild(glyph);
+        name.appendChild(document.createTextNode("」の花"));
+        copy.appendChild(name);
+        copy.appendChild(el("span", null, open ? open + " / " + flower.words.length + " 咲いた" : flower.words.length + "の単語"));
+        link.appendChild(copy);
+        list.appendChild(link);
+      });
+      card.appendChild(list);
+      return card;
+    }
+
     /* ---------- 漢字 ---------- */
 
     function renderKanji(level) {
@@ -98,6 +159,8 @@
         body.appendChild(tabs);
 
         if (kind === "write") body.appendChild(writing.startCard(panel, key, draw));
+        var flowers = kind === "read" && flowerCard(level);
+        if (flowers) body.appendChild(flowers);
         body.appendChild(renderLookup());
 
         var tools = el("div", "kanji-tools");
@@ -286,6 +349,15 @@
             practise(ch);
           });
           node.appendChild(write);
+        }
+
+        if ((window.HSK_FLOWERS || []).some(function (flower) { return flower.ch === ch; })) {
+          var flower = el("a", "secondary-button kanji-write");
+          flower.href = flowerHref(ch);
+          flower.setAttribute("data-flower", ch);
+          flower.appendChild(flowerIcon(ch));
+          flower.appendChild(el("span", null, "この字の花をひらく"));
+          node.appendChild(flower);
         }
 
         var words = S.wordsWithChar(ctx.vocab, ch);

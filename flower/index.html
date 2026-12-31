@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>漢字の花 | HSK 3.0</title>
+  <meta name="theme-color" content="#5628c4">
+  <meta name="description" content="1つの漢字から、その字を使う中国語の単語が花のようにひらく単語マップ。意味・なかま分け・組み合わせ・聞き取り・声調と発音を、さわって覚えます。">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&amp;family=Noto+Sans+SC:wght@500;700&amp;display=swap">
+  <link rel="stylesheet" href="../css/app.css?v=20270101-flower1">
+  <link rel="stylesheet" href="flower.css?v=20270101-flower1">
+</head>
+<body>
+<div id="app">
+  <svg id="map" role="group"><g id="cam"></g></svg>
+  <header>
+    <div class="fl-bar">
+      <a class="icon-button" href="../index.html?view=kanji" aria-label="漢字のページへもどる">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="line" d="M15 5l-7 7 7 7"/></svg>
+      </a>
+      <nav id="tabs" aria-label="漢字をえらぶ"></nav>
+    </div>
+    <h1 id="h1"></h1>
+    <p id="lead"></p>
+  </header>
+  <section id="panel" aria-live="polite"><div id="box"></div></section>
+  <div id="ghost" aria-hidden="true"></div>
+  <noscript><p class="noscript">このページを使うには JavaScript を有効にしてください。</p></noscript>
+</div>
+<!-- index.html と同じく、ふつうの script だけ（フォルダーから直接開いても動くように） -->
+<script src="../js/hsk.js?v=20261231-rerecorded-1395"></script>
+<script src="../data/flowers.js?v=20270101-flower1"></script>
+<script src="flower.js?v=20270101-flower1"></script>
+</body>
+</html>

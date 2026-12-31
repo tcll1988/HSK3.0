@@ -450,6 +450,22 @@ h2:focus, li:focus { outline: none; }
 .kanji-word-empty { font-weight: 700; color: var(--muted); }
 .kanji-more { width: 100%; margin-top: 10px; }
 
+/* 漢字の花のカード（「読める字」の上。js/syllabus-views.js。ページは flower/） */
+.flower-card { padding: 14px; border-radius: 22px; background: var(--site-deep); color: #fff; }
+.flower-card h3 { padding-left: 2px; font-size: 1.0625rem; font-weight: 800; }
+.flower-card > p { padding-left: 2px; font-size: 0.875rem; font-weight: 700; line-height: 1.5; }
+.flower-links { margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; }
+.flower-link { min-height: 72px; padding: 6px 8px; border-radius: 18px; background: #fff; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.flower-link:active { transform: translateY(2px); }
+.flower-link svg { width: 56px; height: 56px; flex-shrink: 0; }
+.flower-link path, .kanji-write path[transform] { fill: var(--word); }
+.flower-link circle, .kanji-write circle { fill: #fff; }
+.flower-link text, .kanji-write text { font: 700 40px var(--font-zh); fill: var(--ink); text-anchor: middle; }
+.flower-copy { min-width: 0; display: grid; font-size: 0.8125rem; font-weight: 700; line-height: 1.4; color: var(--muted); }
+.flower-glyph { font-family: var(--font-zh); }
+.flower-copy strong { font-size: 1.0625rem; font-weight: 800; color: var(--ink); white-space: nowrap; }
+.kanji-write[data-flower] svg { width: 34px; height: 34px; margin: -4px 0; }
+
 /* 文法の項目 */
 .grammar-list { margin-top: 10px; display: grid; gap: 10px; }
 .grammar-tools { display: grid; gap: 8px; }

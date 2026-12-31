@@ -6,6 +6,7 @@
  * 除了 tools/validate-core.js 的规则（和浏览器版 check.html 相同），还检查：
  * index.html 引用的文件是否存在；录音文件是否存在、是否为空、是否为 MP3；
  * audio/ 里有没有没被使用的文件；内容完全相同、读音却不同的录音（疑似放错）；
+ * 汉字的花（data/flowers.js）和 data/vocab.js 是否一致；
  * 录音和 data/audio-release.json 记录的是否一致（替换录音后会提示）。
  * 有错误时退出码为 1。 */
 "use strict";
@@ -72,6 +73,53 @@ function checkWriting(root, report) {
   }
 }
 
+/* 漢字的花：词和 data/vocab.js 一致，每个字段齐全，花的位置不重叠、不出画面。 */
+function checkFlowers(root, data, report) {
+  const file = path.join(root, "data/flowers.js");
+  if (!fs.existsSync(file)) return;
+  const context = { window: {} };
+  vm.createContext(context);
+  vm.runInContext(fs.readFileSync(file, "utf8"), context, { filename: "data/flowers.js" });
+  const vocab = new Map((data.vocab || []).map((entry) => [entry.id, entry]));
+  const world = { p: [390, 582], l: [760, 576] };
+  const hub = { p: [195, 278], l: [380, 276] };
+  const tones = ["55", "35", "21", "214", "51", "53"];
+  const seen = new Set();
+  for (const flower of context.window.HSK_FLOWERS) {
+    const say = (message) => report.error("汉字的花", "「" + flower.ch + "」" + message);
+    if (seen.has(flower.ch)) say("写了两次。");
+    seen.add(flower.ch);
+    const groups = new Set(flower.groups.map((group) => group.key));
+    const names = new Set(flower.words.map((word) => word.hanzi));
+    if (names.size !== flower.words.length) say("里有重复的词。");
+    for (const word of flower.words) {
+      const entry = vocab.get(word.id);
+      const at = "的「" + word.hanzi + "」";
+      if (!entry) { say(at + "：data/vocab.js 里没有 id " + word.id + "。"); continue; }
+      for (const [mine, theirs] of [["hanzi", "hanzi"], ["pinyin", "pinyin"], ["audio", "audio"], ["lv", "level"]]) {
+        if (word[mine] !== entry[theirs]) say(at + "：" + mine + " 是 " + word[mine] + "，data/vocab.js 是 " + entry[theirs] + "。");
+      }
+      const length = Array.from(word.hanzi).length;
+      if (!word.hanzi.includes(flower.ch)) say(at + "里没有这个字。");
+      if (word.py.join("") !== word.pinyin || word.py.length !== length) say(at + "：py 和 pinyin 对不上。");
+      if (word.tone.length !== length || !word.tone.every((tone) => tones.includes(tone))) say(at + "：tone 每个字写一个，只能用 " + tones.join("、") + "。");
+      if (!groups.has(word.g)) say(at + "：g 不是这朵花的组。");
+      if (word.from && !names.has(word.from)) say(at + "：from 的词不在这朵花里。");
+      if (!word.ja || !word.tag || !word.h || !word.x || !(word.k || flower.hint)) say(at + "：缺少说明文字。");
+      if (new Set([word.a || word.ja.split("、")[0]].concat(word.no)).size !== 3) say(at + "：选项要有 3 个，不能重复。");
+      if (!(word.at[0] < word.at[1])) say(at + "：at 的时间不对。");
+      for (const screen of ["p", "l"]) {
+        const [x, y] = word[screen];
+        if (x < 50 || y < 50 || x > world[screen][0] - 50 || y > world[screen][1] - 62) say(at + "：位置 " + screen + " 超出画面。");
+        if (Math.hypot(x - hub[screen][0], y - hub[screen][1]) < 118) say(at + "：位置 " + screen + " 离中间的字太近。");
+        for (const other of flower.words) {
+          if (other !== word && other.id > word.id && Math.hypot(x - other[screen][0], y - other[screen][1]) < 104) say(at + "：位置 " + screen + " 和「" + other.hanzi + "」太近。");
+        }
+      }
+    }
+  }
+}
+
 function checkFiles(root, data, report) {
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
   for (const match of html.matchAll(/(?:src|href)="([^"#:]+?)(?:\?[^"]*)?"/g)) {
@@ -81,6 +129,7 @@ function checkFiles(root, data, report) {
     if (!html.includes(file) && file.startsWith("data/")) report.error("文件", "index.html 没有加载 " + file + "。");
   }
   checkWriting(root, report);
+  checkFlowers(root, data, report);
   if (!Array.isArray(data.vocab)) return;
 
   const used = new Map();
