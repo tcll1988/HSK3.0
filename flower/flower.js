@@ -187,7 +187,7 @@
   const by = Object.fromEntries(WORDS.map((d) => [d.w, d])),
     zh = (s) => `<span lang="zh-Hans">${s}</span>`,
     short = (d) => d.a || d.ja.split('、')[0],
-    name = (d) => `${zh(d.w)} ${zh(d.py.join(''))}`;
+    name = (d) => `${zh(d.w)} ${d.py.join('')}`;
   // { } の中は中国語。中国の字形で出す
   const mix = (s) => s.replace(/\{([^}]+)\}/g, (m, a) => zh(a));
   const shuffle = (a) => {
@@ -449,7 +449,7 @@
       c.toggle('open', o);
       c.toggle('col', o && isCol(d.w));
       c.toggle('sel', (mode === 'ask' || mode === 'tsuku' || mode === 'say') && cur === d.w);
-      $('.hz', q.node).textContent = blank ? '？' : d.w;
+      $('.hz', q.node).textContent = blank ? '?' : d.w;
       q.top.classList.toggle('tagged', o || blank);
       q.top.classList.toggle('said', o && !!st.say[d.w] && mode !== 'kiku' && mode !== 'tsuku');
       q.stem.classList.toggle('grown', o);
