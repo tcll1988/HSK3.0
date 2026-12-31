@@ -1,5 +1,5 @@
 {
-  "release": "20261231-rerecorded-1272",
+  "release": "20261231-rerecorded-1355",
   "entryCount": 11000,
   "recordingCount": 10192,
   "model": "sherpa-onnx 1.13.8 / ZipVoice Distill / Vocos 24 kHz",
@@ -564,15 +564,14 @@
         336
       ],
       "path": "audio/33/entry-33.mp3",
-      "sha256": "9506001f85946fb9a2bb8c6917a3525c4e6a75a64d579705a4848d83f75c30e7",
-      "bytes": 17708,
+      "sha256": "6e0368ca481fe0484116dad4659047a1c353e7fb196169c28bb48fe8005d5ba1",
+      "bytes": 15789,
       "syllables": [
         "dian3"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 34,
@@ -1503,15 +1502,14 @@
         7389
       ],
       "path": "audio/88/entry-88.mp3",
-      "sha256": "1c727e1dcb9f89d950b374acb1d50a2978e381fa124cb62e8fae81869f78ec4c",
-      "bytes": 17708,
+      "sha256": "0cb2df4d491d14445e2da0c506f7148092aeb652dcb6349e5e784da14b34617e",
+      "bytes": 17325,
       "syllables": [
         "jian4"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 90,
@@ -2730,15 +2728,14 @@
         8602
       ],
       "path": "audio/62/entry-162.mp3",
-      "sha256": "569fcdb4303dfbac56a063ca22578d8da2327bd35ac40008171d241e1f291d5b",
-      "bytes": 19628,
+      "sha256": "ea089a681988fa1510590d8688f1d9148e525f31c240b4f88ef08b25a1538645",
+      "bytes": 16557,
       "syllables": [
         "qian1"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 8,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 163,
@@ -3027,15 +3024,14 @@
         181
       ],
       "path": "audio/81/entry-181.mp3",
-      "sha256": "d42746c7ebb6ac7f6bbb6151f371d35b821cb505de97c9b6c3f6245d6d62ae2e",
-      "bytes": 18092,
+      "sha256": "c8e6b1288cd7e611153141b8adcc0e8bc536d2f2ebe94af68cad9d625ddcb2d7",
+      "bytes": 18093,
       "syllables": [
         "shei2"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 182,
@@ -3475,15 +3471,14 @@
         212
       ],
       "path": "audio/12/entry-212.mp3",
-      "sha256": "a766699b2f4645103c3549f38fdc7f566892a41c202e1275ecba02b5e54c1726",
-      "bytes": 15788,
+      "sha256": "d4277467c8c5f2d82e62067e07536f34760d30210beee2783f8fbcfae110d300",
+      "bytes": 15789,
       "syllables": [
         "wai4"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 213,
@@ -3861,17 +3856,16 @@
         235
       ],
       "path": "audio/35/entry-235.mp3",
-      "sha256": "8ec2801f4daaa7f6ec75cfb857e86378adfc6127baeda6d4b55f15cecd5e15fa",
-      "bytes": 22316,
+      "sha256": "04222ec4c273ad5686f6fc1290507547c1958ee611d6c00e3605ea03b9720a15",
+      "bytes": 23085,
       "syllables": [
         "xiao3",
         "peng2",
         "you3"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): tone of the last syllable redrawn, same voice"
     },
     {
       "representativeId": 236,
@@ -4879,14 +4873,14 @@
         296
       ],
       "path": "audio/96/entry-296.mp3",
-      "sha256": "238f375e906f1644c033e614dca260de85aa61dc170634897f291c4e56631803",
+      "sha256": "571b1c46563921d99363ecf02c6c8953c6673291284c10eb314f1ca1ad1e2fb7",
       "bytes": 15789,
       "syllables": [
         "zi4"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 297,
@@ -5304,14 +5298,14 @@
         323
       ],
       "path": "audio/23/entry-323.mp3",
-      "sha256": "e305c1352372ed42709293efeb39135fe1868da5069b168786a29c7137871b5a",
+      "sha256": "272f54450bf79d7bd4a4aee79113a3c5939655e2d6b8e7a5644106fc7e3d36c3",
       "bytes": 15789,
       "syllables": [
         "ci4"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 324,
@@ -6656,16 +6650,15 @@
         409
       ],
       "path": "audio/09/entry-409.mp3",
-      "sha256": "7c44102dc379c932990cd5972dda4452e2ee0323d4e3bba193657c9d31471586",
-      "bytes": 21932,
+      "sha256": "56216ccf9c3897b3a3bd6a14cb8407f8a3997594d3e9173d3a7a02eab6f0db2b",
+      "bytes": 16941,
       "syllables": [
         "nai3",
         "nai5"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 410,
@@ -7173,15 +7166,14 @@
         441
       ],
       "path": "audio/41/entry-441.mp3",
-      "sha256": "50e182e8865d8d431ca21b5b209b786bdbffac457964e6de2e1fe6d8c8786b68",
-      "bytes": 16172,
+      "sha256": "9ed4923f537ecbd2d76b22031ebe4db0a2d24dc500f49177533de4ca6cd20ccc",
+      "bytes": 16557,
       "syllables": [
         "ti1"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 442,
@@ -7877,14 +7869,14 @@
         10554
       ],
       "path": "audio/86/entry-486.mp3",
-      "sha256": "a9efaa20d06ae4d7f2d1cb5085260a717998cfc4bf07d859800cd75797269a0b",
+      "sha256": "8a443408cb3b9af75806b7674048d8c2751ee56e8153ee198701b893da292c97",
       "bytes": 15789,
       "syllables": [
         "zhan4"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 487,
@@ -7908,16 +7900,15 @@
         488
       ],
       "path": "audio/88/entry-488.mp3",
-      "sha256": "ce105ce85c763bbc501d423e01780d79765a06e7a38e945473447b9cec795565",
-      "bytes": 20396,
+      "sha256": "aa3c619d0d78436d7bb072c7e521cf85b4bdbb3d1da1943bdd97f6168cb5ef29",
+      "bytes": 16941,
       "syllables": [
         "zhe4",
         "me5"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 489,
@@ -9488,15 +9479,14 @@
         587
       ],
       "path": "audio/87/entry-587.mp3",
-      "sha256": "6e1f184d57dbfd10f064923b22621d84494ab1b616fa5731e91fa43f968078c3",
-      "bytes": 18476,
+      "sha256": "e1151c5db7fc7cc1fe4d4c81215f79adba461843278cedc414f352cb0c462202",
+      "bytes": 15789,
       "syllables": [
         "dei3"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 588,
@@ -9840,15 +9830,14 @@
         6415
       ],
       "path": "audio/10/entry-610.mp3",
-      "sha256": "231e390ed43b5fdb76c8b7c86fa8e7cdf437b82f23578e2f8dd58bd1f15a3def",
-      "bytes": 17708,
+      "sha256": "6378999d448670ec969ae71d826032ab7439d7f872afb4729f432a631768cf24",
+      "bytes": 18477,
       "syllables": [
         "e4"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 611,
@@ -10160,15 +10149,14 @@
         6578
       ],
       "path": "audio/29/entry-629.mp3",
-      "sha256": "ffa26e4397612190765d99488919f7f9f627b95d9f57ea5236625bba94da4faa",
-      "bytes": 16556,
+      "sha256": "520efc3c3abba3849c6f84a938817bd027d37976f7d51dfbcd14409f32902b16",
+      "bytes": 15789,
       "syllables": [
         "feng1"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 631,
@@ -11485,14 +11473,14 @@
         7515
       ],
       "path": "audio/15/entry-715.mp3",
-      "sha256": "c17b2ace2d85295a71dc667367aeabba6ac30554ba210c3aa087a758724265fc",
+      "sha256": "1027c1b9598a8c562a9995f08d441f38630a7027f5b6dc028c64e3223d601e55",
       "bytes": 15789,
       "syllables": [
         "jie4"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 716,
@@ -11554,15 +11542,14 @@
         2637
       ],
       "path": "audio/22/entry-722.mp3",
-      "sha256": "39c020504d44810ebe827ceb4f8ef92bdb013f6278fb2b4b560551b44ab80ab1",
-      "bytes": 17708,
+      "sha256": "3c03c5d5a5ae2c173bb72f3ae9bf715551ef8ee541cdb0901f99da388661339f",
+      "bytes": 15789,
       "syllables": [
         "ju4"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 723,
@@ -14190,17 +14177,16 @@
         887
       ],
       "path": "audio/87/entry-887.mp3",
-      "sha256": "989d1b79ded4df8c35ed16b9dc256f7bccaa16b6b6ecadfd0d5ab0a7a72412f5",
-      "bytes": 25388,
+      "sha256": "71b5663c2aab18c7ede1f1f22a2298f582b8562d710d0c590330a89ab6ecef82",
+      "bytes": 26157,
       "syllables": [
         "xi3",
         "yi1",
         "ji1"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 888,
@@ -15388,16 +15374,15 @@
         962
       ],
       "path": "audio/62/entry-962.mp3",
-      "sha256": "cdfd04a5e709c4d6c450840f72b318aeabb48e406de54f07183b97af48e1c99f",
-      "bytes": 20780,
+      "sha256": "cddc45978719263c123c2f06a8a7a8b1456984972de3fcae19024a5d7648bdf3",
+      "bytes": 15789,
       "syllables": [
         "zan2",
         "men5"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 963,
@@ -15405,14 +15390,14 @@
         963
       ],
       "path": "audio/63/entry-963.mp3",
-      "sha256": "d2f0faaa18d367df75c3261cdb585baac32cb785c118ff97bb397fe0450c0c12",
+      "sha256": "34a066d34058a3f109a620f5c9db8e2819ef053349bf175cf456d5964e865b08",
       "bytes": 15789,
       "syllables": [
         "zang1"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 964,
@@ -15726,14 +15711,14 @@
         984
       ],
       "path": "audio/84/entry-984.mp3",
-      "sha256": "cd87d7ded512cffb9a6164f8a194889d2e6fd9a2894814e8cdbb2f00365ac035",
-      "bytes": 15021,
+      "sha256": "af95160094b6f34a981760ba5e40d6c1159716be33e0338137cd9bd3dadaa973",
+      "bytes": 16941,
       "syllables": [
         "zhong3"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 985,
@@ -17365,14 +17350,14 @@
         1086
       ],
       "path": "audio/86/entry-1086.mp3",
-      "sha256": "bc44f3695d0a1a044fe33d2fe819b00a0bdd8555395eb0935dec26fdb15d7d60",
-      "bytes": 16941,
+      "sha256": "3e3abf5614a9291826c08ffd465f976686a65465151c411885a5747ef667c3e1",
+      "bytes": 16173,
       "syllables": [
         "chong2"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 1087,
@@ -18017,16 +18002,15 @@
         1125
       ],
       "path": "audio/25/entry-1125.mp3",
-      "sha256": "c42d0e034c43412db0863a233e39983e8416cee70fe3e94fc2e299a8e25b15e7",
-      "bytes": 20780,
+      "sha256": "df65945f502aa5836639c86681054ee24b315c64c730a47bcec00f3571fddecf",
+      "bytes": 16941,
       "syllables": [
         "dai4",
         "fu5"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 1126,
@@ -18845,16 +18829,15 @@
         1180
       ],
       "path": "audio/80/entry-1180.mp3",
-      "sha256": "81a68bf9fa388b8b517a59b24e64e9f6bbf84acce7c122c395b0408081c22a29",
-      "bytes": 18092,
+      "sha256": "a5e754ce38c11ca6117b72e93ad318f2e55883e73f0548ed5f0e554f7dbf04a2",
+      "bytes": 16173,
       "syllables": [
         "duo1",
         "me5"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 1181,
@@ -21809,14 +21792,14 @@
         1362
       ],
       "path": "audio/62/entry-1362.mp3",
-      "sha256": "cc8d1a3c18d244f11bd3717cad062b92d3e36482257b9da5d3ef0a905674e509",
-      "bytes": 15789,
+      "sha256": "ffda6427af9413cd628dd56dccb86ab54a081c1b2b01892cf875a72a161694ec",
+      "bytes": 15405,
       "syllables": [
         "jiang4"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 1363,
@@ -22225,14 +22208,14 @@
         1388
       ],
       "path": "audio/88/entry-1388.mp3",
-      "sha256": "140add921a630a8bee6b93666a1ef09ad77a077f88450dc516c6662f41a8ed4a",
-      "bytes": 15789,
+      "sha256": "ae4fefe1d6588e9ce8df2e6f33d1e0f202db1a49ba907ed318c19a6647870ec0",
+      "bytes": 15405,
       "syllables": [
         "jin3"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 1389,
@@ -25374,15 +25357,14 @@
         1585
       ],
       "path": "audio/85/entry-1585.mp3",
-      "sha256": "e449f032b58421404ba36b06de85c088591311752a9c1ab5d259bca23c61e931",
-      "bytes": 19244,
+      "sha256": "3d20003b6643b2b60ab5b128669d62d4c395139bfe5a761a160b03605a283638",
+      "bytes": 17325,
       "syllables": [
         "qin2"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 1586,
@@ -25893,15 +25875,14 @@
         1616
       ],
       "path": "audio/16/entry-1616.mp3",
-      "sha256": "04ebc17c1f954631056673bbdebb6cf8ddb0c3ec40060ce1617e8040dec85f42",
-      "bytes": 18476,
+      "sha256": "58953bd3bfd3aa0a3ce91b10f323f7e1666472895d94a65e084c4feac5f87dc0",
+      "bytes": 15789,
       "syllables": [
         "reng2"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 1617,
@@ -27511,15 +27492,14 @@
         9342
       ],
       "path": "audio/18/entry-1718.mp3",
-      "sha256": "6ec23c8731fff11d4e29d2e679f1b647088552c92c3449f3ff047ff963887e3e",
-      "bytes": 17324,
+      "sha256": "951e57a95f0bd47fe150883e99392558fdcc70f67321742edfd7bd039610422c",
+      "bytes": 15789,
       "syllables": [
         "tan2"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 1720,
@@ -30804,14 +30784,14 @@
         1928
       ],
       "path": "audio/28/entry-1928.mp3",
-      "sha256": "e74da0ebdfdbfa869fe7bfd01f5e884dbfbcb5ee18428e6af43d79fc6fa6cace",
-      "bytes": 16557,
+      "sha256": "3344d400462704b4a90b18e55c29437d3bc59dd860720587a30951c584eb9d14",
+      "bytes": 16173,
       "syllables": [
         "zheng3"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 1929,
@@ -31427,14 +31407,14 @@
         1970
       ],
       "path": "audio/70/entry-1970.mp3",
-      "sha256": "7ebb06595960380fded7a2346d2b6682a12a69841b8cf71b6a1751d04750d9a9",
-      "bytes": 15789,
+      "sha256": "4d51ad9bceeb49e007a62d9ee868e3a79e0637afbec2e14ce478aade9a0a2134",
+      "bytes": 16173,
       "syllables": [
         "zhuan3"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 1971,
@@ -31596,14 +31576,14 @@
         1980
       ],
       "path": "audio/80/entry-1980.mp3",
-      "sha256": "c967388398998581832f36c9e816952a1e216b368071dea983a8c27d5853ae94",
-      "bytes": 15789,
+      "sha256": "dba095cc36300363b1d2127633ebafff9bf21a9252293239c134d7019b7968af",
+      "bytes": 15405,
       "syllables": [
         "zi4"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 1981,
@@ -32629,15 +32609,14 @@
         3652
       ],
       "path": "audio/49/entry-2049.mp3",
-      "sha256": "f3a0b9ef91ed7dba54683655413cca36ba93a0ad1ed71c80568199fbe0ad0d0d",
-      "bytes": 16172,
+      "sha256": "e40b99fdec1c449f9e0b652803a4c7e4dc56c4a6960e413c3ebff805ce976381",
+      "bytes": 15789,
       "syllables": [
         "bi4"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 2050,
@@ -33059,17 +33038,16 @@
         2077
       ],
       "path": "audio/77/entry-2077.mp3",
-      "sha256": "8ab9934a3665cecbaded19f201ad70d35c8805114dd98057999b740b21369ee6",
-      "bytes": 22316,
+      "sha256": "f3731d31e189b958bec413bc867cbba999b07cd3748e68bd3954b215d6a37a3a",
+      "bytes": 23469,
       "syllables": [
         "bu4",
         "de2",
         "liao3"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 2078,
@@ -33280,15 +33258,14 @@
         2092
       ],
       "path": "audio/92/entry-2092.mp3",
-      "sha256": "9251bf2db51fb0abb1f1303faadd97acab3f8a69f386abfc1bd9deb82d677b60",
-      "bytes": 20012,
+      "sha256": "f22de08c3c76f5fe6a06e9818c517f152b2cbfe6e5622146b18f79b0573c4ab4",
+      "bytes": 16173,
       "syllables": [
         "cang2"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 2093,
@@ -33464,15 +33441,14 @@
         5833
       ],
       "path": "audio/04/entry-2104.mp3",
-      "sha256": "1d8c4d1ee3720f734c8a24dc4de7f349bfc71f42e935338efd71165875cd5a3e",
-      "bytes": 17324,
+      "sha256": "4cdade9fd365e65bcfd89732fd4c238ae50e99a254db1c8655f303c5db629734",
+      "bytes": 18093,
       "syllables": [
         "chan3"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 8,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 2105,
@@ -36344,14 +36320,14 @@
         2284
       ],
       "path": "audio/84/entry-2284.mp3",
-      "sha256": "5a9133892b1ff942516e0b6befc6a55b95bb8743c12613949a9c24a42cd967be",
+      "sha256": "c8bd73267e6c7b881ebe8df76d4cc2c86a2cc25408fcd7b7dc246db58a9e7e7d",
       "bytes": 15789,
       "syllables": [
         "diao4"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 2285,
@@ -39451,15 +39427,14 @@
         4143
       ],
       "path": "audio/82/entry-2482.mp3",
-      "sha256": "ddc70b1bf5de5acda9268b080219be7e08fb777bda27432b8f832cc51c2ac77a",
-      "bytes": 18092,
+      "sha256": "be88339671d090c85589af75c40248bffbd9f7b28df7765e0d7f900492b463f1",
+      "bytes": 15789,
       "syllables": [
         "hei1"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 2483,
@@ -41807,14 +41782,14 @@
         7667
       ],
       "path": "audio/44/entry-2644.mp3",
-      "sha256": "08095e423db95cf4433a6bf7e9e435e53dc729d80914810984a71ec7df29aabe",
+      "sha256": "0d03ceb643f8eb76c65fc11bf20c4b4200d32fa47a66b110114e808ae7f5aaeb",
       "bytes": 15789,
       "syllables": [
         "juan1"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 2645,
@@ -43411,15 +43386,14 @@
         2748
       ],
       "path": "audio/48/entry-2748.mp3",
-      "sha256": "f3829fd083fe823fe5640b8b42eb90c838a2cee4a9972bb66c22e4cf40bda202",
-      "bytes": 14636,
+      "sha256": "ba41a1d0c4e39bb49fa11bb6229def05875c38c10ac4f3199a105398b7faac71",
+      "bytes": 15789,
       "syllables": [
         "ma4"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 2749,
@@ -44151,14 +44125,14 @@
         2793
       ],
       "path": "audio/93/entry-2793.mp3",
-      "sha256": "1bd4220e429fb11061517766304b026f0f6c09d0986af672a82ad4521ecd0a25",
+      "sha256": "ab5fbe859bd1fdba4ebbf8e0ae07b1d5c9bf44542757afe3d2705570b396b069",
       "bytes": 15789,
       "syllables": [
         "nao4"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 2794,
@@ -44385,15 +44359,14 @@
         2807
       ],
       "path": "audio/07/entry-2807.mp3",
-      "sha256": "c59dcd8ae09cb6ca91b5151c84de78da67594ff5a415da4a6f13b5ad5161a826",
-      "bytes": 16556,
+      "sha256": "bb38bc9ba5b1bcbd027e4039c402b28f889af0136ab0b70b64f828d21fb5099b",
+      "bytes": 18861,
       "syllables": [
         "o4"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 2808,
@@ -44754,15 +44727,14 @@
         2832
       ],
       "path": "audio/32/entry-2832.mp3",
-      "sha256": "0df8659f6b41c54368a93971c278305f2901de5643451809f709a4d5adde3c5b",
-      "bytes": 19244,
+      "sha256": "a32991a987b6b28604d711c8907a6de0be6b09d75eb71b2c83db4c314b951c0a",
+      "bytes": 15789,
       "syllables": [
         "pin3"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 2833,
@@ -46441,15 +46413,14 @@
         4723
       ],
       "path": "audio/41/entry-2941.mp3",
-      "sha256": "91c79d2a38d6dea4cbd5daeb64ec300250cdd1341f012298e45726dc2e6c5a77",
-      "bytes": 20396,
+      "sha256": "5b8001eb63171aea1e9171215e19d4b0f44d8840d4e3c9650277f86ea912e1d8",
+      "bytes": 17709,
       "syllables": [
         "sa3"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 2942,
@@ -54657,15 +54628,14 @@
         3461
       ],
       "path": "audio/61/entry-3461.mp3",
-      "sha256": "d5e7a462f579712f65278d63e3ab03b4c28342e5bb59b52ee35b99dbfc010786",
-      "bytes": 18092,
+      "sha256": "250dcf306af5acda2138fcd872546a22c44f3a85a87f0c3251d7d51c0a0b4ace",
+      "bytes": 15789,
       "syllables": [
         "zhai1"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 3462,
@@ -55355,15 +55325,14 @@
         10725
       ],
       "path": "audio/08/entry-3508.mp3",
-      "sha256": "f280c141a89178d88240a648e2bc41861ff5a0333909bef808621d42f9e505c8",
-      "bytes": 17708,
+      "sha256": "efbdbb3303ba4db36565d610490c5d02c094efe15b2be8838b7e4c75dae9ec19",
+      "bytes": 15789,
       "syllables": [
         "zhi4"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 3510,
@@ -56105,15 +56074,14 @@
         3554
       ],
       "path": "audio/54/entry-3554.mp3",
-      "sha256": "8a9e03e9e9ebacf9c38e3aa8b5e3ef5f4d69ecb2d7a651fc54d5f39f30a8edd2",
-      "bytes": 18092,
+      "sha256": "fd41c29fc97e8e593dcd56c65e9e8d63177980df26dbe0c135a4acceae5ed5cf",
+      "bytes": 15789,
       "syllables": [
         "zhua1"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 3555,
@@ -57627,14 +57595,14 @@
         3648
       ],
       "path": "audio/48/entry-3648.mp3",
-      "sha256": "59d56ef82f258adbd96a0ec562c3928e638ec41846b62738cabc6a0c0946fc3b",
+      "sha256": "5f62aafa58d12fb8b3b0a788434c36141cdcf42d2204e2ac1e41d13d3b644736",
       "bytes": 15789,
       "syllables": [
         "bi1"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 3649,
@@ -60128,15 +60096,14 @@
         3811
       ],
       "path": "audio/11/entry-3811.mp3",
-      "sha256": "1fbbb4b710024803fa66778787ede84a5984687a902f6d2fcade6dc0404e3ded",
-      "bytes": 28844,
+      "sha256": "875c64b7936243d5730939e5a6d9a4c365e9cd495db9f18442e1589f2b1fc920",
+      "bytes": 18477,
       "syllables": [
         "chuang3"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 8,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 3812,
@@ -60277,14 +60244,14 @@
         3820
       ],
       "path": "audio/20/entry-3820.mp3",
-      "sha256": "46055d504f6c46502631096f3d1280c3900a521de84a92071e656bb9a4d7b2ab",
+      "sha256": "da949d7fc693663536410ab2ac7bdb4dda253ce0ffe7c13841643898a27ddf9c",
       "bytes": 15789,
       "syllables": [
         "ci4"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 3821,
@@ -61692,15 +61659,14 @@
         6303
       ],
       "path": "audio/07/entry-3907.mp3",
-      "sha256": "1482d242fdd133a082bff5cdbd46c0eea86bff16b387e54ccf0db946d6cad68c",
-      "bytes": 16556,
+      "sha256": "e1ed881b26b3dd2a9352e7292a03954769a57ce23def6083261c95d4be2a5c30",
+      "bytes": 15789,
       "syllables": [
         "die1"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 3908,
@@ -65555,15 +65521,14 @@
         7110
       ],
       "path": "audio/60/entry-4160.mp3",
-      "sha256": "7f21ea9e43baa115a1074e31e3c98fcbd8af9cacdc9743a8aa8f880f302edbbb",
-      "bytes": 18476,
+      "sha256": "b4b9be88445bd6acb6e67e36faa1c6d495708245a764f44d4372db35e474c255",
+      "bytes": 15405,
       "syllables": [
         "hu4"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 4161,
@@ -67192,14 +67157,14 @@
         4268
       ],
       "path": "audio/68/entry-4268.mp3",
-      "sha256": "6e083c5f5d2194ecaccf17564faa473f427c58280faf7e32910bdc421bbdd4cb",
+      "sha256": "d879dd5dcd057a59c89e29a1243fba25ac55f535d73b2cc447973a00eab8025c",
       "bytes": 15789,
       "syllables": [
         "jiang4"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 4269,
@@ -68540,15 +68505,14 @@
         4353
       ],
       "path": "audio/53/entry-4353.mp3",
-      "sha256": "c68661e8d54217ec83d4a765b36d4c99528e678a052d70062d5904ed6c0f9797",
-      "bytes": 18860,
+      "sha256": "7da8f8d5b3168abaf99729f829dfb063065516798b3323bbc54a21e086f612cc",
+      "bytes": 15789,
       "syllables": [
         "juan3"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 4354,
@@ -68557,15 +68521,14 @@
         7670
       ],
       "path": "audio/54/entry-4354.mp3",
-      "sha256": "912cebe9add0257bad52400e228e107b1ca10bca3bf928644cc3a6546c007785",
-      "bytes": 18860,
+      "sha256": "f8189b448c342c574e037e61f0023e105e53bdf87f170a4ded0b53992e2fa696",
+      "bytes": 15789,
       "syllables": [
         "juan4"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 4355,
@@ -70579,15 +70542,14 @@
         4487
       ],
       "path": "audio/87/entry-4487.mp3",
-      "sha256": "3adcfeecbaa2f160ddc4d3e972a10dceac63ff1a63c39295b5a49132fa36f403",
-      "bytes": 17708,
+      "sha256": "e3dbfd8bca49242abf4e4ff07108a4ce1dd432933976b852d161e8d36e4060fd",
+      "bytes": 15789,
       "syllables": [
         "mai2"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 4489,
@@ -74317,14 +74279,14 @@
         4724
       ],
       "path": "audio/24/entry-4724.mp3",
-      "sha256": "bb61a7a55da935e7ac2f8a0c960d4022d9c0fa23c01a23bd49583879cdde38f5",
+      "sha256": "231f35c3d731488f2e86dbafa96005a1aad54e742e54f159366e987c41aabd88",
       "bytes": 15789,
       "syllables": [
         "sai1"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 4725,
@@ -82577,14 +82539,14 @@
         10532
       ],
       "path": "audio/54/entry-5254.mp3",
-      "sha256": "21f74aca190f964396ee8fea1cd0821f0e8cb3ae35ade5d605ab14a4b46db59b",
+      "sha256": "9ad38b880e614ef210e05ee382c3d76633f7425467aca4ec50755079352875d6",
       "bytes": 15789,
       "syllables": [
         "zha1"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 5255,
@@ -82610,14 +82572,14 @@
         10545
       ],
       "path": "audio/56/entry-5256.mp3",
-      "sha256": "5daba0ac9b62c483db4852d9bcf3bf0124c48d31fe204604eb5b78761efc3e6d",
+      "sha256": "f0e52a8c27f60a6a8fb29579f93fd562dad0fc54cfcbe0a968624ea681236e9b",
       "bytes": 15789,
       "syllables": [
         "zhan1"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 5257,
@@ -83662,14 +83624,14 @@
         5327
       ],
       "path": "audio/27/entry-5327.mp3",
-      "sha256": "74f2fa0a3b944f707ce0e0ca83911f614c8473041f4499654527b94d43fa1fef",
-      "bytes": 15021,
+      "sha256": "13e2ca201b3742602c966ce56fcc2fefedfba85170b23ed34cbbd56fae94ab32",
+      "bytes": 15405,
       "syllables": [
         "zhong3"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 5329,
@@ -84763,14 +84725,14 @@
         5399
       ],
       "path": "audio/99/entry-5399.mp3",
-      "sha256": "d00ee4f801e2eadb2645b5c0607f49ad91311bc585a2f02dad7dba176d40793e",
+      "sha256": "5c9204c5ee16ad37f36fe786c3c1473b108bc1c201266493f546f732a4a3f472",
       "bytes": 15789,
       "syllables": [
         "zuan1"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 5402,
@@ -85226,15 +85188,14 @@
         5429
       ],
       "path": "audio/29/entry-5429.mp3",
-      "sha256": "3f5d1c47cd52d36472cdf9185616815d32787dd92e62562a535d382e2c83b392",
-      "bytes": 14636,
+      "sha256": "b59850e40a32928f340a3a81f479981337989ab868b205f22fa18e6d6a058a63",
+      "bytes": 15789,
       "syllables": [
         "ao1"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 5430,
@@ -87311,14 +87272,14 @@
         5569
       ],
       "path": "audio/69/entry-5569.mp3",
-      "sha256": "6eddd84b59c44ee988bc029e7fc0e251309088ac3c79a8214d21d61da67c6ef2",
-      "bytes": 14637,
+      "sha256": "29fc79c46db9869361d0d5a35d485800ed81e815540547c02603e6ac7f56a786",
+      "bytes": 15789,
       "syllables": [
         "beng1"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 5570,
@@ -88599,15 +88560,14 @@
         5648
       ],
       "path": "audio/48/entry-5648.mp3",
-      "sha256": "94457cbee19a2dde9609d541f226bab6b107b095e84bd4c341251cbc650b1b38",
-      "bytes": 17324,
+      "sha256": "a67ae692b80deecd1ae646f2cbc46a078e03d41f400d6a30773be46693895eae",
+      "bytes": 15789,
       "syllables": [
         "bie1"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 5649,
@@ -88771,16 +88731,15 @@
         5658
       ],
       "path": "audio/58/entry-5658.mp3",
-      "sha256": "925f1a5dc45622b7e58fc97959531134435534aa81c779553d8e219a8c86bec7",
-      "bytes": 19244,
+      "sha256": "aab061b5f496a7b39bf9059040d0823919a5f0af381095c8e63b080fa87e1e73",
+      "bytes": 18477,
       "syllables": [
         "bin1",
         "wei1"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 5659,
@@ -94426,14 +94385,14 @@
         6014
       ],
       "path": "audio/14/entry-6014.mp3",
-      "sha256": "e46c6bd47677b82f31bedb011ce52c72242b3520c2ef6395685b8e7e5f580aaf",
+      "sha256": "1aa84a01aece0259f26f72c4d483cccd21ff442f1577bee2a78a3d2d0934f5e1",
       "bytes": 15789,
       "syllables": [
         "chuai1"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 6015,
@@ -94543,16 +94502,15 @@
         6021
       ],
       "path": "audio/21/entry-6021.mp3",
-      "sha256": "4b460d4039ab5344ee1a6057fafacaba397100ceaf5d7fee12282bbdc13f9369",
-      "bytes": 27308,
+      "sha256": "b1dd707bf592a54a664593f24bfe5664b7f297ef0d5bc8ffeb647f81cab77b74",
+      "bytes": 21165,
       "syllables": [
         "chuan1",
         "zhuo2"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 6022,
@@ -95167,15 +95125,14 @@
         6063
       ],
       "path": "audio/63/entry-6063.mp3",
-      "sha256": "d9f547db3d5e537d50e4d68b72461bb03cf277574f370e32596601693581af55",
-      "bytes": 16940,
+      "sha256": "95cc82dc14c0824a85a1a8780a089df8c242c41d87fbbe85512222d59250b20f",
+      "bytes": 15789,
       "syllables": [
         "ci4"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 6064,
@@ -95433,15 +95390,14 @@
         6080
       ],
       "path": "audio/80/entry-6080.mp3",
-      "sha256": "36f49193c74d84b7057187c3263c546486235a87e2a17df0ef0cfad06f4ca54e",
-      "bytes": 16940,
+      "sha256": "a93016915e72fda41e94d6e8fd9fa195c3aa57807ce8a4f040923ed94e1c5c2d",
+      "bytes": 16557,
       "syllables": [
         "cou4"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 8,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 6081,
@@ -95604,14 +95560,14 @@
         6090
       ],
       "path": "audio/90/entry-6090.mp3",
-      "sha256": "5f9c526344cde4ca128413d02cd07a39e2f266f12f40e2683fb872f45cbe175a",
-      "bytes": 15405,
+      "sha256": "f35f2a51960f7daaceedf22107b0c08571c3c2f918e2ea25a425362ed79a7adb",
+      "bytes": 16173,
       "syllables": [
         "cuan4"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 6091,
@@ -97888,15 +97844,14 @@
         6230
       ],
       "path": "audio/30/entry-6230.mp3",
-      "sha256": "5ac55794635cf63848ce8bfb940834610a841aa854f43ff065555571000f6a8f",
-      "bytes": 15020,
+      "sha256": "71b409be947e0ffbe7f066c8d86fd61e194b85fad8f115ebd5afdbe44857429f",
+      "bytes": 15789,
       "syllables": [
         "deng4"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 8,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 6231,
@@ -97954,16 +97909,15 @@
         6235
       ],
       "path": "audio/35/entry-6235.mp3",
-      "sha256": "72772c76b0a126203ee1bfb959c5ac3a498cc655bb8eee76de1f3280895f54cf",
-      "bytes": 20396,
+      "sha256": "8fc217b90663c6a398ebcbc73ccbae12e74b250518e12ef15dcf9d4b8d2218fa",
+      "bytes": 16941,
       "syllables": [
         "di1",
         "fang5"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 6236,
@@ -98422,16 +98376,15 @@
         6263
       ],
       "path": "audio/63/entry-6263.mp3",
-      "sha256": "fb8befb0afd966f86d130aec7f032ed5e2e2055f38aab1945bdbf119aafbe6e2",
-      "bytes": 21548,
+      "sha256": "a86cac42ef5bdec5c54681fc3c198072124adfe7f45997452df3b7a8ba6fb504",
+      "bytes": 18861,
       "syllables": [
         "di4",
         "tan3"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 6264,
@@ -98457,17 +98410,16 @@
         6265
       ],
       "path": "audio/65/entry-6265.mp3",
-      "sha256": "c7bde5eec4aef105769e470e89fb966316af0c43ca7b92626ce1c648cba5f771",
-      "bytes": 21548,
+      "sha256": "a609ec0911986cf23208c177ce8db888dd691380c4d204b09bd54578c52fd801",
+      "bytes": 18477,
       "syllables": [
         "di4",
         "yi1",
         "shou3"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 6267,
@@ -98645,16 +98597,15 @@
         6277
       ],
       "path": "audio/77/entry-6277.mp3",
-      "sha256": "559311a4319335692cbbfc20692d8d527e9c9440e76f24512b21a446ab80d415",
-      "bytes": 20012,
+      "sha256": "cda63e9678a4d387f91860d2235390a80a3858c79a3b9086737259c065c24386",
+      "bytes": 20397,
       "syllables": [
         "dian3",
         "zhui4"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 6278,
@@ -102708,16 +102659,15 @@
         6535
       ],
       "path": "audio/35/entry-6535.mp3",
-      "sha256": "efeb57a49770f0535fda9c508ca353ce7cce98a26314cdec4d38b245b8606c5f",
-      "bytes": 25388,
+      "sha256": "e98fd58c423445c4c0dee9fd1fd02e581bc66d927eba6a58a8c222096f571109",
+      "bytes": 21549,
       "syllables": [
         "fei3",
         "bang4"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 6537,
@@ -103184,15 +103134,14 @@
         6564
       ],
       "path": "audio/64/entry-6564.mp3",
-      "sha256": "2f5f8b9e87f0082a96bf407c6046b23feb55714107a6bf98c9ffaa60a95a9a46",
-      "bytes": 16556,
+      "sha256": "d3a071a3905599b10cd13ed6f54d76eea527491dba6d5c513cffcb3fa798686e",
+      "bytes": 15789,
       "syllables": [
         "fen2"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 6565,
@@ -104126,15 +104075,14 @@
         6624
       ],
       "path": "audio/24/entry-6624.mp3",
-      "sha256": "6ed885d9b37f903a5a3ac55a10b7c995c4bc360534d6a71b908055a530716e4e",
-      "bytes": 15788,
+      "sha256": "4c471aa589ffc3f9c3f5de224052dee2b86ac2bcab068f83ed24906c1cf3d957",
+      "bytes": 15789,
       "syllables": [
         "fu1"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 8,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 6625,
@@ -111243,15 +111191,14 @@
         7080
       ],
       "path": "audio/80/entry-7080.mp3",
-      "sha256": "5f9d46ef17e7d793752be65784f4728cc5a577bdbbfa37565ecf2491bd312f8e",
-      "bytes": 16172,
+      "sha256": "bb5ab5ea296ea1f828a308222910b2f7690717c9c5ad2e74133d5517e173ffc1",
+      "bytes": 15789,
       "syllables": [
         "hou3"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 7081,
@@ -112816,15 +112763,14 @@
         7175
       ],
       "path": "audio/75/entry-7175.mp3",
-      "sha256": "d7bc08cd708db3c6eb6cf6a0b3d4ff525a396c2b6ca694065cc1f4f9d8f77254",
-      "bytes": 15020,
+      "sha256": "546d1848ada5a61cce0a856ce546e3336c759028c93a34ecd8d75b4defefb119",
+      "bytes": 15789,
       "syllables": [
         "huang4"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 7176,
@@ -113341,15 +113287,14 @@
         7208
       ],
       "path": "audio/07/entry-7207.mp3",
-      "sha256": "0cb61443ec3319d46fd4d4629d831a41ca6846b04e25b091554c2a3c2ec4403a",
-      "bytes": 16940,
+      "sha256": "ae66cf535844abf6bf98726abfad006bb875a3b53f45f5f54051d08f8cb91dd4",
+      "bytes": 15789,
       "syllables": [
         "hun1"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 8,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 7209,
@@ -116931,15 +116876,14 @@
         7447
       ],
       "path": "audio/47/entry-7447.mp3",
-      "sha256": "6f3d52a16b8bca762b3e3b63f270bc6a061b0cb2e5e94c1e99772944a0316106",
-      "bytes": 20396,
+      "sha256": "baa2818910ce133fb75d66a69209b22afdf96bfc667ed1111227fcbb2430fa05",
+      "bytes": 16173,
       "syllables": [
         "jiao2"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 7451,
@@ -118133,14 +118077,14 @@
         7530
       ],
       "path": "audio/30/entry-7530.mp3",
-      "sha256": "5f0f4189c2151262f3bf3031f806a24013215a48916744010220b07530260de1",
-      "bytes": 15789,
+      "sha256": "ae4fefe1d6588e9ce8df2e6f33d1e0f202db1a49ba907ed318c19a6647870ec0",
+      "bytes": 15405,
       "syllables": [
         "jin3"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 7531,
@@ -120554,15 +120498,14 @@
         7683
       ],
       "path": "audio/83/entry-7683.mp3",
-      "sha256": "2f4dd40ca3f37a28ba311ac4b64480a9a1c3a2a667a5e7c1f9a01dc041a9f084",
-      "bytes": 18092,
+      "sha256": "712a5ec3ad107ea9f89ff6abdde01512429278a1a85a73f94148f4050901a569",
+      "bytes": 14637,
       "syllables": [
         "jue4"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 7684,
@@ -123293,15 +123236,14 @@
         7850
       ],
       "path": "audio/50/entry-7850.mp3",
-      "sha256": "6efc50c3b24abfca3eb1f13e713ec48c7888db04f2bba2e430991dc98d2cb227",
-      "bytes": 15020,
+      "sha256": "8c66b3fd73653e7a314f8e6f69d864bcebdf25413488cdc4f4a92a38d64f1b29",
+      "bytes": 15789,
       "syllables": [
         "kun3"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 7851,
@@ -124139,15 +124081,14 @@
         7902
       ],
       "path": "audio/02/entry-7902.mp3",
-      "sha256": "facbe6e7a3820a8f945c49c02be818aa7ed860d0ebab6e8278fe6dd6f808e320",
-      "bytes": 16556,
+      "sha256": "31b8d748faa026645b91bdd18a218c603c9a5f6f329d6eb91d724324ec0a383e",
+      "bytes": 16941,
       "syllables": [
         "lao4"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 7903,
@@ -124208,15 +124149,14 @@
         7906
       ],
       "path": "audio/06/entry-7906.mp3",
-      "sha256": "fdea9a35575a1519f58849ec377b19ebe0512cdb831ca1972633bbcb79a775a0",
-      "bytes": 16556,
+      "sha256": "3b645baa05e912b7f37a090d6aa40ed64feba0b82355900042704443bc6eddf7",
+      "bytes": 16173,
       "syllables": [
         "lei1"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
       "numSteps": 4,
-      "audioTexts": {}
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): made from the recording of lei2 with a first tone, same voice"
     },
     {
       "representativeId": 7907,
@@ -126052,14 +125992,14 @@
         8018
       ],
       "path": "audio/18/entry-8018.mp3",
-      "sha256": "b38c199f80a5d3c3c3a544b1c9868b1e0d5365440825e8305fe66f7dd1fe06c4",
+      "sha256": "3ad69dec0589d42e907bd5f22243d81e8d576c876c86d403fa7b805a1c86cf2f",
       "bytes": 15789,
       "syllables": [
         "lin1"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 8020,
@@ -128321,17 +128261,16 @@
         8164
       ],
       "path": "audio/64/entry-8164.mp3",
-      "sha256": "3883d93d08b7488c845fa8edd781a95ccb3aae446aa2245e8df7208b10581956",
-      "bytes": 20396,
+      "sha256": "bd26cbcbcb6493612d5ae730d0aa86e3bacf96377f0985e0bfddbfcf60e36f7a",
+      "bytes": 18093,
       "syllables": [
         "mei2",
         "zhun3",
         "er5"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 8165,
@@ -128577,15 +128516,14 @@
         8179
       ],
       "path": "audio/79/entry-8179.mp3",
-      "sha256": "5e0bd17dea1fb6bfd5935231ac1468b3dc2cc3385fb7fceada6b286e2200dd84",
-      "bytes": 16172,
+      "sha256": "b7599c1f3272f32fcdf80a8df4a094725b30ef22af19c74dd79802be4b3534f3",
+      "bytes": 15789,
       "syllables": [
         "meng1"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 8,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 8180,
@@ -130582,17 +130520,16 @@
         8306
       ],
       "path": "audio/06/entry-8306.mp3",
-      "sha256": "d028a1b7c45cd5da5acb54b82f23717fd0aba7111924526c98c7b782786f66ec",
-      "bytes": 23468,
+      "sha256": "03493c0e5c2b8b8b174b45a63823775bd84a2963c7f31187b97ea2ec2ecf5a4d",
+      "bytes": 21165,
       "syllables": [
         "na4",
         "men4",
         "er5"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 8307,
@@ -131605,15 +131542,14 @@
         8369
       ],
       "path": "audio/69/entry-8369.mp3",
-      "sha256": "1ecd2d5ce22743ec2c9651908085017e2c83c99df27e4039ca8897fb871f52c7",
-      "bytes": 17708,
+      "sha256": "7956af178335901b33b2aee4041fe3d694dc5162d3a362e2a01d8582dbf753af",
+      "bytes": 16941,
       "syllables": [
         "nie1"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 8370,
@@ -131621,14 +131557,14 @@
         8370
       ],
       "path": "audio/70/entry-8370.mp3",
-      "sha256": "cc0451d1eef80793a43bec7d1fbb5b6cca1fd2077f517ab26201e86225b693f2",
-      "bytes": 15405,
+      "sha256": "93b6f08c81316bc6474f343b1820ec86f32bfda44e183c0514b9d2aed5981a7c",
+      "bytes": 15789,
       "syllables": [
         "ning2"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 8371,
@@ -131721,15 +131657,14 @@
         8376
       ],
       "path": "audio/76/entry-8376.mp3",
-      "sha256": "ec198ab6e7499bc1524bd76a9460c9aabb758c8cae5715a3d76f0fb66926a179",
-      "bytes": 16940,
+      "sha256": "6416a56172ddd42d947c0d55a474a461047760baf5122ebdce27404d5c7a9949",
+      "bytes": 17325,
       "syllables": [
         "ning3"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 8,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 8377,
@@ -132129,14 +132064,14 @@
         8400
       ],
       "path": "audio/00/entry-8400.mp3",
-      "sha256": "75522a8ecda61149d17df1318b22dd5a60082da71b3970a826911400b0256836",
+      "sha256": "2f11ad4e82d62ef8a43d88cdaf1baa23d7c25d0c0847aaf32f63dd8b8f1d3b30",
       "bytes": 15789,
       "syllables": [
         "pa1"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 8401,
@@ -138764,16 +138699,15 @@
         8811
       ],
       "path": "audio/11/entry-8811.mp3",
-      "sha256": "ae7c69756a3454b53e7e8299835c5daabfcf94057c8e51609c2e8a36d26750e0",
-      "bytes": 21164,
+      "sha256": "b09f126e66235ed37cf01260fb5a2c138f95b163c4e3215a545d1042867e6dfd",
+      "bytes": 20781,
       "syllables": [
         "ren2",
         "shen1"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 8812,
@@ -141682,15 +141616,14 @@
         8993
       ],
       "path": "audio/93/entry-8993.mp3",
-      "sha256": "76c80bd0a2bad07a07a4cda49bd0d63b922b04bcfc62f0e11ca6b011e8eb6a54",
-      "bytes": 19628,
+      "sha256": "9b11c7398a243b5399cbefe4f8a53369beb6842489bcebda9f7f4a4fe9c1988d",
+      "bytes": 19245,
       "syllables": [
         "shen3"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 8994,
@@ -146803,14 +146736,14 @@
         9313
       ],
       "path": "audio/13/entry-9313.mp3",
-      "sha256": "c5238747c654ae160a0afaa93506e80f438c2144c957e2be017a5876c094c46c",
-      "bytes": 16557,
+      "sha256": "adf8cabc9e00fc0dabb2ef4a7d09b4ab8b6763e1c79bdce41e2d7b47f830e07d",
+      "bytes": 17709,
       "syllables": [
         "suo1"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 9314,
@@ -147022,15 +146955,14 @@
         9327
       ],
       "path": "audio/27/entry-9327.mp3",
-      "sha256": "5d461b8d307294fba02d4da0b50d493b17543c9973785de854cdde2398848336",
-      "bytes": 17708,
+      "sha256": "146d99d5363d711c9b9ec2d1b6b61f57ef204457350aca055bcfc089de0ded74",
+      "bytes": 15405,
       "syllables": [
         "ta4"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 9328,
@@ -147038,15 +146970,14 @@
         9328
       ],
       "path": "audio/28/entry-9328.mp3",
-      "sha256": "e35ae2b6a944a152fbc5355e3692e698ab290cd3c62790b67147610347377255",
-      "bytes": 19244,
+      "sha256": "9ad65872f4ead195508dbcf9ce073debc16302b81438c753853f93644e00bbed",
+      "bytes": 16173,
       "syllables": [
         "tai1"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 8,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 9329,
@@ -148993,16 +148924,15 @@
         9454
       ],
       "path": "audio/54/entry-9454.mp3",
-      "sha256": "814522f053fd4eec847419d6772717f5d68da6c7f9e661a4d5e538ca6c410c54",
-      "bytes": 23084,
+      "sha256": "f9d9b1e8c58e802b8f0ea52e577d13dde15f03a69e32f75c99679379c603ea9d",
+      "bytes": 17709,
       "syllables": [
         "tie3",
         "zi5"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 9455,
@@ -149882,15 +149812,14 @@
         9509
       ],
       "path": "audio/08/entry-9508.mp3",
-      "sha256": "7aa63ea57af75d646d97cdf446c6895699c769965ac79aee902d0f8bd1c09862",
-      "bytes": 18092,
+      "sha256": "a43ff32ea1f472af01503ea6ef229ddd7096b128f3068d2ab8894cd30f22a7de",
+      "bytes": 15789,
       "syllables": [
         "tu1"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 9510,
@@ -152822,15 +152751,14 @@
         9692
       ],
       "path": "audio/92/entry-9692.mp3",
-      "sha256": "42244f4fe8cc0b8690ed6126b9a0c9c3e6c32b8b6a12a52c109dfaf5056a8ed9",
-      "bytes": 17324,
+      "sha256": "29726e811568154e6a6b948a3fd74ad060529458a08cd5ff8d35d2b440336df6",
+      "bytes": 16557,
       "syllables": [
         "wo1"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 9694,
@@ -160005,15 +159933,14 @@
         10156
       ],
       "path": "audio/55/entry-10155.mp3",
-      "sha256": "4d931d30cda8952892a7eefc5c9e8ef5055c287bf7c9e2f56ac2e2c597dc228c",
-      "bytes": 16556,
+      "sha256": "28c0506a8331d3e0c3a7804cf2f77e4e84f418adba641eabd10d006113810356",
+      "bytes": 16941,
       "syllables": [
         "yan4"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 10157,
@@ -165417,15 +165344,14 @@
         10500
       ],
       "path": "audio/00/entry-10500.mp3",
-      "sha256": "b276c3445c14fb86fb50b82f5d6b5a2877e2fd53a797b45dc96e06c083049ebe",
-      "bytes": 17324,
+      "sha256": "5bc4dac937c8a8d7173b460511e891a0bc8361903707ddf09d985fe52de0d3e2",
+      "bytes": 15789,
       "syllables": [
         "zan3"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 10501,
@@ -165433,14 +165359,14 @@
         10501
       ],
       "path": "audio/01/entry-10501.mp3",
-      "sha256": "f228fe961bf9ebf33f595d71db27b1515d1dca7ad0c871250431866cb20ff119",
+      "sha256": "84575acd3128f0e8641417ff8269f807467a5dc62596c8f4b00c5e6f2788c8b7",
       "bytes": 15789,
       "syllables": [
         "zan4"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 10502,
@@ -165567,15 +165493,14 @@
         10509
       ],
       "path": "audio/09/entry-10509.mp3",
-      "sha256": "53a7a4f2a4f9cb18251d2cbe0acec767fe44e37d6cc9a9fe5f7204d130befc2e",
-      "bytes": 16556,
+      "sha256": "c0cadc3368a720824ad6532f9ddc21af44d2e5414211e9c9114fa718b929ea8e",
+      "bytes": 15789,
       "syllables": [
         "zang4"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 10510,
@@ -165650,15 +165575,14 @@
         10514
       ],
       "path": "audio/14/entry-10514.mp3",
-      "sha256": "bdf7c4005ee3bf6bf5e7b1748824918d5bcf8b36251a4731430bfe1cfc2426df",
-      "bytes": 16172,
+      "sha256": "ab4aabd89f9b3ab036019e735322cdf5a248d597298885c7d6f3c4d147a57cfb",
+      "bytes": 15789,
       "syllables": [
         "zao2"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 10516,
@@ -166019,15 +165943,14 @@
         10542
       ],
       "path": "audio/42/entry-10542.mp3",
-      "sha256": "f4ece7af3730c241636709eec19d80aba0826b95455bce59d8814f5c467cec0d",
-      "bytes": 17708,
+      "sha256": "b1d7e065c3986a2afc76460880dd8be30292a29bd09feaebea1f100a710daf92",
+      "bytes": 14637,
       "syllables": [
         "zhai4"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 10543,
@@ -166051,16 +165974,15 @@
         10544
       ],
       "path": "audio/44/entry-10544.mp3",
-      "sha256": "3c432507e18e95853788f7f4b2c7455fa5b24f37e58ee6dc0d053241a010b998",
-      "bytes": 18860,
+      "sha256": "4af413b8d031bc4862a52a7e44bbb38e75672190d586c5fed378ae888ab652e6",
+      "bytes": 18861,
       "syllables": [
         "zhai4",
         "wu4"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 10546,
@@ -166474,15 +166396,14 @@
         10574
       ],
       "path": "audio/73/entry-10573.mp3",
-      "sha256": "4b173a30a03e06625758e722d5f5ed38eba7cc658a1b99b0251dd3c21b994ea6",
-      "bytes": 15404,
+      "sha256": "6b74212a126bd8941da44a61342964a67dedd664d9e7ab7ed06c18797f43482e",
+      "bytes": 15789,
       "syllables": [
         "zhang4"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 10575,
@@ -166865,15 +166786,14 @@
         10598
       ],
       "path": "audio/98/entry-10598.mp3",
-      "sha256": "491b27db94ce0ef523004ffa970824571a2123b7ba9efcc6dd8fb58b817e022b",
-      "bytes": 18476,
+      "sha256": "bfb195b3e2a13897c1e9285008f108a66bc0f4f17ab904f95ef39f3fddf178d3",
+      "bytes": 15789,
       "syllables": [
         "zhe1"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 10599,
@@ -169768,14 +169688,14 @@
         10786
       ],
       "path": "audio/86/entry-10786.mp3",
-      "sha256": "519c2419c0f31f3bd998b16e23ba57c1e8ef30fc6b71ffe54fc4b79a1c2339e5",
-      "bytes": 15789,
+      "sha256": "d8613fc33cb2d899ee2b3adaf6a81865a7d4efbb2ab8403d7423e17ed4a144ff",
+      "bytes": 16173,
       "syllables": [
         "zhou4"
       ],
-      "numSteps": 4,
+      "numSteps": 6,
       "audioTexts": {},
-      "rerecorded": "2026-12-31: syllable-by-syllable pinyin input, tones checked, same voice"
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 10787,
@@ -170411,15 +170331,14 @@
         10829
       ],
       "path": "audio/29/entry-10829.mp3",
-      "sha256": "5df805fd5efe27d90d608e10b0824b0523dc61e8b3a47a346158bf1918028385",
-      "bytes": 19244,
+      "sha256": "f67cf47cc305d05931eeab91ecbb592aaf83eb36e4ccaf23fa5da55c3d72bdef",
+      "bytes": 15789,
       "syllables": [
         "zhuai4"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 10830,
@@ -171118,15 +171037,14 @@
         10877
       ],
       "path": "audio/77/entry-10877.mp3",
-      "sha256": "e8c38227ae6aa24a5d28eeb574668d54a473c51c35b803235497539fc6b844bb",
-      "bytes": 16940,
+      "sha256": "e383dbcd255a5608570868926ff547c9417a682ed0f9e10b47a03ec482f2fc85",
+      "bytes": 13869,
       "syllables": [
         "zhui4"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 10878,
@@ -172129,15 +172047,14 @@
         10938
       ],
       "path": "audio/38/entry-10938.mp3",
-      "sha256": "5b86cf3e8dc673833a005546a21f97b56246258a76582bc746e325d4cadeed50",
-      "bytes": 16556,
+      "sha256": "a58b9aac72334e03d4f486b487a49a47b13bde41c8af5cc4a870dd8f4ab71a00",
+      "bytes": 15789,
       "syllables": [
         "zong1"
       ],
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.7222222222222222,
-      "numSteps": 4,
-      "audioTexts": {}
+      "numSteps": 6,
+      "audioTexts": {},
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "representativeId": 10939,

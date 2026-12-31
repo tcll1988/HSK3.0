@@ -1,5 +1,5 @@
 {
-  "release": "20261231-examples-rerecorded-35",
+  "release": "20261231-examples-rerecorded-40",
   "createdAt": "2026-11-20T08:10:43.248654+00:00",
   "recordingCount": 975,
   "explanationExamples": 859,
@@ -3024,14 +3024,13 @@
       "path": "audio/examples/r2-053-2.mp3",
       "text": "请等五分钟。",
       "pinyin": "Qǐng děng wǔ fēnzhōng.",
-      "sha256": "bc124611f7aaf2cdcde52406de388c777223d9c12ff5c8787202cc45aa65befe",
-      "bytes": 44204,
-      "seconds": 2.6777,
+      "sha256": "d4e9d3b210793932cbfee8b5410b54b7008b2297e4de35bcc6e1f8d7a3615e78",
+      "bytes": 35757,
+      "seconds": 2.208,
       "precision": "int8",
-      "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "numSteps": 6,
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "id": "r2-054-1",
@@ -4778,14 +4777,13 @@
       "path": "audio/examples/r3-053-2.mp3",
       "text": "在老师的帮助下，我的汉语水平提高了很多。",
       "pinyin": "Zài lǎoshī de bāngzhù xià, wǒ de Hànyǔ shuǐpíng tígāo le hěn duō.",
-      "sha256": "fb529440745934ab7c963eb1e7c86f50b2595184ba6fc26df4bc294b29a91432",
-      "bytes": 98348,
-      "seconds": 6.05,
+      "sha256": "fb43dd976472e74b1816b41eca7904d1e8b28b3c7d8a56a8934ab8fcfc7c4816",
+      "bytes": 89133,
+      "seconds": 5.544,
       "precision": "int8",
-      "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "numSteps": 6,
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "id": "r3-054-1",
@@ -5138,14 +5136,13 @@
       "path": "audio/examples/r3-067-2.mp3",
       "text": "请把这封信送到他家。",
       "pinyin": "Qǐng bǎ zhè fēng xìn sòng dào tā jiā.",
-      "sha256": "6cbbc716c429a6963cbcc978b78947357efc512e84085d3e8e5a35e73dcaf5cf",
-      "bytes": 68012,
-      "seconds": 4.1736,
+      "sha256": "bdfa18728f416f5b71ccd46d463da0f8865573f642e6acf5c2b686a0bb2b01e6",
+      "bytes": 59565,
+      "seconds": 3.696,
       "precision": "int8",
-      "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "numSteps": 6,
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "id": "r3-068-1",
@@ -6518,14 +6515,13 @@
       "path": "audio/examples/r4-033-1.mp3",
       "text": "天气一天比一天冷。",
       "pinyin": "Tiānqì yì tiān bǐ yì tiān lěng.",
-      "sha256": "86769ce1036b891dbaa1cf2e225e3c4c571bb3ba543b6b3c24be0c93acc317c6",
-      "bytes": 61100,
-      "seconds": 3.7301,
+      "sha256": "624b27586b44d639c381c263d09ff743aa67c578394dbbf1308df80f727ee166",
+      "bytes": 51885,
+      "seconds": 3.216,
       "precision": "int8",
-      "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "numSteps": 6,
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "id": "r4-034-1",
@@ -10591,14 +10587,13 @@
       "path": "audio/examples/r79-016-1.mp3",
       "text": "贵的东西不见得好。",
       "pinyin": "Guì de dōngxi bújiàndé hǎo.",
-      "sha256": "c77e710d08ce734fb11175f28fcb14a09f12330374189119a872e6919a1b6e51",
-      "bytes": 54572,
-      "seconds": 3.3304,
+      "sha256": "40acbf5867225dab068eae18028aa3dbfdd73f0ab327aa731da32397a4fe5b73",
+      "bytes": 51885,
+      "seconds": 3.216,
       "precision": "int8",
-      "numSteps": 4,
-      "synthesisSpeed": 0.9,
-      "postTempo": 0.8333333333333333,
-      "contentMatch": "exact_normalized_sentence"
+      "numSteps": 6,
+      "contentMatch": "exact_normalized_sentence",
+      "rerecorded": "2026-12-31 (second round): prompted with other sentences of the same reference and steered away from the misheard reading, same voice"
     },
     {
       "id": "r79-016-2",
