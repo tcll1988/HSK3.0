@@ -4,6 +4,9 @@
 
   var S = window.HSK_SYLLABUS;
   var MODES = [["scene", "文を作る"], ["theme", "テーマ"], ["pair", "組み合わせ"], ["family", "漢字"]];
+  var L = window.HSK_WORD_LINKS;
+  var hasAll = !!(L && window.HSK_WORD_CONTEXTS);
+  if (hasAll) MODES.unshift(["all", "全単語"]);
   var SEEDS = ["", "学", "车", "会", "教", "研", "理", "议"];
   function grade(n) { return S.levelText(n) + "級"; }
   function base(entry) { return S.baseWord(entry.hanzi); }
@@ -56,19 +59,30 @@
 
   function create(ctx) {
     var el = ctx.ui.el, icon = ctx.ui.icon;
-    var data = ctx.data, memories = {};
+    var data = ctx.data, memories = {}, indexes = {};
+    function catalog(n) { return indexes[n] || (indexes[n] = L.index(ctx.vocab, n)); }
+    function center(n) {
+      var state = memory(n);
+      return state.mode === "all" ? state.root : null;
+    }
     function entry(id) { return ctx.entries.get(id); }
     function label(id) { return data.labels[id] || entry(id).gloss; }
     function memory(n) {
       if (!memories[n]) memories[n] = {
-        mode: "scene", hidden: false, indices: { scene: 0, theme: 0, pair: 0 },
+        mode: hasAll ? "all" : "scene", root: hasAll ? L.starts[n] : 0, theme: "", trail: [],
+        hidden: false, indices: { scene: 0, theme: 0, pair: 0 },
         choices: {}, current: {}, char: SEEDS[n], firstId: null, page: 0
       };
       return memories[n];
     }
     function fromWord(word, ch) {
       var state = memory(word.level);
-      state.mode = "family";
+      if (hasAll && !ch) {
+        state.mode = "all";
+        state.root = state.current.all = word.id;
+        state.theme = "";
+        state.trail = [];
+      } else state.mode = "family";
       state.char = ch || characters(word)[0] || SEEDS[word.level];
       state.page = 0;
       state.firstId = word.id;
@@ -146,7 +160,7 @@
       var body = el("div", "wm-body");
       root.appendChild(body);
 
-      function familyNav(count) {
+      function search(all) {
         if (!state.hidden) {
           var field = el("input", "wm-search");
           field.type = "search";
@@ -164,14 +178,65 @@
             }).sort(function (a, b) { return Number(base(b) === needle) - Number(base(a) === needle); });
             if (!hits.length) results.appendChild(el("p", "wm-note", "この級には見つかりません。"));
             hits.slice(0, 8).forEach(function (word) {
-              var item = button("wm-hit", "", function () { fromWord(word); draw("wm-leaf"); });
-              item.append(zh(word.hanzi), py(word.pinyin), el("span", "wm-ja", word.gloss));
+              var item = button("wm-hit", "", function () {
+                if (all) move(word.id, "wm-core");
+                else { fromWord(word, characters(word)[0]); draw("wm-leaf"); }
+              });
+              item.append(zh(base(word)), py(word.pinyin), el("span", "wm-ja", word.gloss));
               results.appendChild(item);
             });
             if (hits.length > 8) results.appendChild(el("p", "wm-note", hits.length + "語のうち先頭の8語。もう少し入力すると絞り込めます。"));
           });
           body.append(field, results);
         }
+      }
+      function move(id, focus, back) {
+        var index = catalog(level);
+        if (!index.record(id)) return;
+        if (!back && state.root !== id) {
+          state.trail.push([state.root, state.theme]);
+          if (state.trail.length > 30) state.trail.shift();
+        }
+        if (state.theme && index.record(id).theme !== state.theme) state.theme = "";
+        state.mode = "all";
+        state.root = state.current.all = id;
+        draw(focus || "wm-core");
+      }
+
+      function wordNav(index) {
+        search(true);
+        var list = index.list(state.theme), pos = list.indexOf(state.root);
+        var nav = row("wm-pager wm-allnav", "中心の単語を選ぶ");
+        var topics = el("select", "wm-filter");
+        topics.setAttribute("aria-label", "テーマで中心の単語を絞る");
+        [""].concat(Object.keys(L.themes)).forEach(function (key) {
+          var count = index.list(key).length;
+          if (!count) return;
+          var opt = el("option", null, (L.themes[key] || grade(level) + "の全単語") + "（" + count + "語）");
+          opt.value = key;
+          topics.appendChild(opt);
+        });
+        topics.value = state.theme;
+        topics.addEventListener("change", function () {
+          state.theme = topics.value;
+          state.trail = [];
+          var items = index.list(state.theme);
+          move(items.includes(state.root) ? state.root : items[0], "wm-filter", true);
+        });
+        function step(delta, name, glyph) {
+          var cls = delta > 0 ? "wm-next" : "wm-prev";
+          var b = button("wm-step " + cls, "", function () { move(list[(pos + delta + list.length) % list.length], cls); });
+          b.appendChild(icon(glyph));
+          b.setAttribute("aria-label", name);
+          b.disabled = list.length === 1;
+          return b;
+        }
+        nav.append(topics, step(-1, "前の中心語", "left"), el("span", "wm-count", (pos + 1) + " / " + list.length), step(1, "次の中心語", "right"));
+        body.appendChild(nav);
+      }
+
+      function familyNav(count) {
+        search(false);
         var nav = row("wm-pager", "同じ漢字の単語");
         function step(direction, title, glyph) {
           var b = button("wm-step", "", function () {
@@ -192,8 +257,10 @@
       function draw(focusClass) {
         ctx.stop();
         body.textContent = "";
-        var mode = state.mode, isScene = mode === "scene", isFamily = mode === "family";
+        var mode = state.mode, isAll = mode === "all", isScene = mode === "scene", isFamily = mode === "family";
         root.dataset.map = mode;
+        if (ctx.onCenter) ctx.onCenter();
+        root.classList.remove("wm-solving");
         root.classList.toggle("wm-masked", state.hidden);
         hide.textContent = state.hidden ? "答えを見る" : "日本語だけ";
         hide.setAttribute("aria-pressed", String(state.hidden));
@@ -201,7 +268,11 @@
           b.setAttribute("aria-pressed", String(b.dataset.mapKind === mode));
         });
         var topic, key = mode;
-        if (isFamily) {
+        var indexAll = isAll ? catalog(level) : null;
+        if (isAll) {
+          topic = indexAll.map(state.root);
+          wordNav(indexAll);
+        } else if (isFamily) {
           var groups = family(ctx.vocab, level, state.char, state.firstId);
           var pages = Math.max(1, Math.ceil(groups.length / 4));
           state.page = Math.min(state.page, pages - 1);
@@ -230,9 +301,9 @@
         if (!ids.length) { body.appendChild(el("p", "wm-note", "ほかの漢字を試してみましょう。")); return; }
         var picks = isScene && (state.choices[key] || (state.choices[key] = topic.initial.slice()));
         var selected = state.current[key];
-        if (!ids.includes(selected)) selected = isScene ? topic.core : topic.groups[0][1];
+        if (!ids.includes(selected)) selected = isScene || isAll ? topic.core : topic.groups[0][1];
         var pairId = mode === "pair" && selected === topic.core ? topic.groups[0][1] : selected;
-        var nodes = [];
+        var nodes = [], exercise = null;
         var tree = el("div", "wm-tree");
         tree.setAttribute("role", "group");
         tree.setAttribute("aria-label", isFamily ? "同じ字を使う単語" : state.hidden && mode === "pair" ? label(topic.core) : topic.title);
@@ -245,6 +316,7 @@
         function tile(id, branch, index) {
           var word = entry(id), isCore = branch === -1;
           var b = button(isCore ? "wm-core" : "wm-leaf", "", function () {
+            if (exercise) { answer(id); return; }
             if (isScene && !isCore) picks[branch] = index;
             if (mode === "pair" && !isCore) pairId = id;
             state.current[key] = selected = id;
@@ -283,10 +355,18 @@
           pivot.appendChild(stem);
           for (var i = start; i < end; i++) {
             var branch = topic.groups[i];
-            var box = row("wm-branch wm-tone-" + i, branch[0]);
+            var name = branch[0];
+            if (isAll && state.hidden) {
+              if (name.includes("〜")) name = "同じ形";
+              if (name.includes("「")) name = "同じ漢字";
+              if (name.startsWith("声調")) name = "同じ声調";
+              if (name.startsWith("ピンイン")) name = "ピンイン";
+            }
+            var box = row("wm-branch wm-tone-" + i, name);
             var leaves = el("div", "wm-leaves");
             for (var j = 1; j < branch.length; j++) leaves.appendChild(tile(branch[j], i, j - 1));
-            var caption = el("span", "wm-label", branch[0]);
+            var caption = el("span", "wm-label", name);
+            if (isAll && name.includes("〜")) caption.lang = "zh-CN";
             var twigs = links(branch.length - 1, upper, true);
             if (upper) box.append(leaves, twigs, caption);
             else box.append(caption, twigs, leaves);
@@ -298,7 +378,75 @@
         side(0, split, true);
         tree.appendChild(pivot);
         side(split, topic.groups.length, false);
-        body.append(tree, output, detail, controls);
+        if (isAll) body.append(output, tree, detail, controls);
+        else body.append(tree, output, detail, controls);
+
+        function phrase(id, blank) {
+          var r = indexAll.record(id);
+          var line = el("div", "wm-phrase");
+          line.lang = "zh-CN";
+          line.append(document.createTextNode(r.left), el("span", blank ? "wm-blank" : "wm-answer", blank ? "？" : r.text), document.createTextNode(r.right));
+          return line;
+        }
+
+        function showUse() {
+          var controls = row("wm-use-tools", "用例の練習");
+          output.append(phrase(selected, false), controls);
+          if (selected !== topic.core) {
+            controls.appendChild(button("wm-jump wm-center", "中心へ", function () { move(selected); }));
+          }
+          controls.appendChild(button("wm-jump wm-cloze", "穴埋め", function () {
+            var order = ids.slice();
+            for (var i = order.length - 1; i > 0; i--) {
+              var j = Math.floor(Math.random() * (i + 1)), tmp = order[j];
+              order[j] = order[i]; order[i] = tmp;
+            }
+            exercise = { order: order, at: 0, answered: false, misses: new Set() };
+            root.classList.add("wm-solving");
+            ask();
+          }));
+        }
+
+        // No new progress store. The regular quizzes below still award coins.
+        function ask() {
+          ctx.stop();
+          exercise.answered = false;
+          var id = exercise.order[exercise.at];
+          nodes.forEach(function (n) { n.button.setAttribute("aria-pressed", "false"); });
+          var clue = el("div", "wm-clue");
+          clue.append(phrase(id, true), el("div", "wm-hint", entry(id).gloss));
+          output.textContent = "";
+          output.append(clue, button("wm-jump wm-exit", "やめる", function () { draw("wm-cloze"); }),
+            el("p", "wm-status", (exercise.at + 1) + " / " + ids.length + "　意味に合う語をマップから選ぼう"));
+          tree.setAttribute("tabindex", "-1");
+          tree.focus({ preventScroll: true });
+        }
+
+        function answer(id) {
+          if (exercise.answered) return;
+          var expected = exercise.order[exercise.at];
+          if (id !== expected) {
+            exercise.misses.add(expected);
+            output.querySelector(".wm-status").textContent = "もう一回！　" + base(entry(id)) + " は「" + label(id) + "」";
+            return;
+          }
+          exercise.answered = true;
+          state.current.all = selected = id;
+          nodes.forEach(function (n) { n.button.setAttribute("aria-pressed", String(n.id === id)); });
+          ctx.stop();
+          ctx.play(entry(id));
+          var last = ++exercise.at === ids.length;
+          var next = button("wm-jump wm-continue", last ? "マップへ" : "次の問題", function () {
+            if (last) draw("wm-core");
+            else ask();
+          });
+          var score = "おつかれさま！　初回正解 " + (ids.length - exercise.misses.size) + " / " + ids.length;
+          output.textContent = "";
+          output.append(phrase(id, false), next, el("p", "wm-status wm-good", last ? score : "正解！　" + entry(id).gloss));
+          var note = ctx.audioNote(entry(id));
+          if (note) output.appendChild(el("p", "wm-status", note));
+          next.focus({ preventScroll: true });
+        }
 
         function example(chunks, ja) {
           if (!state.hidden) {
@@ -330,8 +478,10 @@
             b.classList.toggle("wm-learned", ctx.isLearned(n.id));
           });
           output.textContent = "";
-          output.hidden = !isScene && mode !== "pair";
-          if (isScene) {
+          output.hidden = isAll ? state.hidden : !isScene && mode !== "pair";
+          if (isAll && !state.hidden) {
+            showUse();
+          } else if (isScene) {
             var sentenceView = sentence(topic, picks, data.labels);
             example(sentenceView.chunks, sentenceView.ja);
           } else if (mode === "pair") {
@@ -363,10 +513,24 @@
           learned.append(icon("check"), el("span", null, "覚えた"));
           summary.appendChild(learned);
           detail.appendChild(summary);
+          if (hasAll && word.level === level && !state.hidden) {
+            var actions = row("wm-related wm-actions", "マップをたどる");
+            if (isAll && state.trail.length) {
+              actions.appendChild(button("wm-jump wm-back", "前のマップへ", function () {
+                var last = state.trail.pop();
+                state.theme = last[1];
+                move(last[0], "wm-core", true);
+              }));
+            }
+            if (!isAll) {
+              actions.appendChild(button("wm-jump wm-center", "この語を中心に", function () { move(selected); }));
+            }
+            if (actions.children.length) detail.appendChild(actions);
+          }
           if (!state.hidden) {
             var note = ctx.audioNote(word);
             if (note) detail.appendChild(el("p", "wm-note", note));
-            if (isFamily || mode === "theme") {
+            if (isAll || isFamily || mode === "theme") {
               if (word.gloss !== label(selected)) detail.appendChild(el("p", "wm-ja wm-note", word.gloss));
               var more = row("wm-related", "同じ字の単語を探す");
               characters(word).forEach(function (ch) {
@@ -396,6 +560,7 @@
           if (audible.length) controls.appendChild(button("wm-drill", "音声で練習 · " + audible.length + "問", function () { ctx.practice(audible, "listen"); }));
           if (targets.length !== ids.length) body.appendChild(el("p", "wm-note", "練習には" + grade(level) + "の単語だけが出ます。"));
         } else body.appendChild(el("p", "wm-note", "このページには" + grade(level) + "の単語がありません。"));
+        if (isAll && !state.hidden) body.appendChild(el("p", "wm-note wm-use-note", "語をタップすると用例が変わります。音声と日本語訳は選んだ単語のものです。"));
         if (mode === "scene" && !state.hidden) body.appendChild(el("p", "wm-note", "単語をタップすると、発音が聞けて例文も変わります。"));
         if (focusClass) {
           var target = body.querySelector("." + focusClass);
@@ -406,7 +571,7 @@
       return root;
     }
 
-    return { render: render, fromWord: fromWord };
+    return { render: render, fromWord: fromWord, center: center };
   }
 
   window.HSK_WORD_MAP = { create: create, sentence: sentence, family: family, characters: characters, topicIds: topicIds };

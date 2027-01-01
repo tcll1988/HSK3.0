@@ -294,6 +294,11 @@
     var url = new URL(window.location.href);
     if (view === "map" || url.searchParams.has("level")) url.searchParams.set("level", String(level));
     if (url.searchParams.has("level") || url.searchParams.has("view")) url.searchParams.set("view", view);
+    if (hasMaps && maps) {
+      var wordId = view === "map" && maps.center(level);
+      if (wordId) url.searchParams.set("word", String(wordId));
+      else url.searchParams.delete("word");
+    }
     try { window.history.replaceState(null, "", url); } catch (error) {}
   }
 
@@ -1104,7 +1109,7 @@
     isLearned: function (id) { return progress.learnedIds.indexOf(id) !== -1; },
     toggleLearned: function (entry) { toggleLearned(entry); refreshDaily(); },
     play: playEntry, stop: stopAudio, audioNote: audioNote,
-    normalize: normalizeSearch, searchIndex: searchIndex,
+    normalize: normalizeSearch, searchIndex: searchIndex, onCenter: setNavigation,
     practice: function (ids, mode) {
       if (!ids.length) return;
       saveProgress();
@@ -1116,6 +1121,11 @@
       focusContent();
     }
   });
+
+  if (maps && view === "map") {
+    var sharedWord = entriesById.get(Number(params.get("word")));
+    if (sharedWord && sharedWord.level === level) maps.fromWord(sharedWord);
+  }
 
   function wordViews() {
     var row = el("div", "wm-switch");

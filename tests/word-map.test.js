@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 const context = vm.createContext({ window: {} });
-for (const file of ['js/hsk.js', 'js/syllabus.js', 'data/vocab.js', 'data/word-maps.js', 'js/word-map.js']) {
+for (const file of ['js/hsk.js', 'js/syllabus.js', 'data/vocab.js', 'data/word-maps.js', 'data/word-contexts.js', 'js/word-links.js', 'js/word-map.js']) {
   vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), context, { filename: file });
 }
 const { HSK, HSK_SYLLABUS: S, HSK_WORD_MAP: maps, HSK_WORD_MAPS: data, HSK_VOCAB } = context.window;
@@ -87,4 +87,81 @@ test('character branches keep homographs, original IDs and the selected level fi
     assert.ok(pages.every(g => g.length === 2 || g.length === 3));
     assert.deepEqual(new Set(pages.flatMap(g => g.slice(1))), new Set(vocab.filter(w => w.hanzi.includes(ch)).map(w => w.id)));
   }
+});
+
+const links = context.window.HSK_WORD_LINKS;
+test('all 11,000 exact IDs can be a center, a contextual clue and a same-level map quiz', () => {
+  const counts = [0, 300, 200, 500, 1000, 1600, 1800, 5600];
+  const seen = new Set(), themes = new Set();
+  assert.equal(context.window.HSK_WORD_CONTEXTS.length, vocab.length);
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  let prev = 0;
+  for (const file of ['data/word-contexts.js', 'js/word-links.js', 'js/word-map.js', 'js/app.js']) {
+    const at = html.indexOf('src="' + file);
+    assert.ok(at > prev, file);
+    prev = at;
+  }
+
+  for (let level = 1; level <= 7; level++) {
+    const ix = links.index(vocab, level);
+    const list = ix.list();
+    assert.equal(list.length, counts[level]);
+    assert.ok(list.includes(links.starts[level]));
+    assert.deepEqual(new Set(Object.keys(links.themes).flatMap(key => ix.list(key))), new Set(list));
+    for (const id of list) {
+      const w = entries.get(id);
+      const r = ix.record(id);
+      assert.equal(w.level, level);
+      assert.equal(r.text, S.baseWord(w.hanzi));
+      assert.ok(r.left || r.right);
+      assert.match(r.left + r.text + r.right, /^[\u3400-\u9fff，。！？、]+$/);
+      assert.ok(ix.list(r.theme).includes(id));
+      assert.ok(links.themes[r.theme]);
+      themes.add(r.theme);
+      const t = ix.map(id);
+      assert.equal(id, t.core);
+      assert.ok(t.groups.length >= 3 && t.groups.length <= 4, String(id));
+      const ids = maps.topicIds(t);
+      assert.equal(ids.length, t.groups.reduce((n, g) => n + g.length - 1, 1));
+      assert.equal(new Set(ids.map(n => ix.record(n).text)).size, ids.length);
+      assert.equal(new Set(ids.map(n => entries.get(n).gloss)).size, ids.length);
+      assert.ok(ids.every(n => entries.get(n).level === level && entries.get(n).audio));
+      assert.ok(ids.some(n => HSK.listenable(entries.get(n))));
+      for (const [title, ...words] of t.groups) {
+        assert.ok(words.length && words.length <= 2);
+        for (const child of words.map(ix.record)) {
+          const link = title === links.themes[r.theme] ? child.theme === r.theme :
+            title === r.frame ? child.frame === r.frame :
+            title === '用例のつながり' ? [child.left, child.right].includes(r.text) || [r.left, r.right].includes(child.text) :
+            title.startsWith('同じ漢字') ? r.chars.some(ch => title.includes(ch) && child.text.includes(ch)) :
+            title.startsWith('声調') ? !!r.tone && child.tone === r.tone :
+            title.startsWith('同じ品詞') ? !!r.pos && child.pos === r.pos :
+            title.startsWith('ピンイン') ? r.initial === child.initial :
+            title === r.text.length + '文字の語' && r.text.length === child.text.length;
+          assert.ok(link, id + ' / ' + title + ' / ' + child.id);
+        }
+      }
+      seen.add(id);
+    }
+    const quiz = maps.topicIds(ix.map(links.starts[level]));
+    for (const mode of ['gloss', 'listen']) {
+      const targets = quiz.filter(id => mode !== 'listen' || HSK.listenable(entries.get(id)));
+      const round = HSK.buildRound(vocab, level, mode, 11, targets.length, targets);
+      assert.deepEqual(Array.from(round, q => q.entryId), Array.from(targets));
+    }
+  }
+  assert.equal(seen.size, 11000);
+  assert.equal(themes.size, 26);
+});
+
+test('context clues keep homographs and numbered senses apart', () => {
+  const numbers = [274, 1382, 4282, 10731, 10732, 11000];
+  assert.deepEqual(numbers.map(id => {
+    const r = links.index(vocab, entries.get(id).level).record(id);
+    return r.left + r.text + r.right;
+  }), ['吃早饭', '考试结果', '开花结果', '穿制服', '制服歹徒', '你来做主']);
+  assert.equal(links.tones(entries.get(274)), '34');
+  assert.equal(links.tones(entries.get(181)), '');
+  assert.equal(links.tones(entries.get(1382)), '23');
+  assert.equal(links.tones(entries.get(4282)), '13');
 });
