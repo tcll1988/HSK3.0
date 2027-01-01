@@ -15,6 +15,7 @@
   var iconButton = ui.iconButton;
   var choiceRow = ui.choiceRow;
   var vocab = window.HSK.prepareVocab(window.HSK_VOCAB);
+  var hasMaps = !!(window.HSK_WORD_MAP && window.HSK_WORD_MAPS);
   var gachaDeck = window.HSK_GACHA.createDeck(vocab);
   function levelName(n) { return n === 7 ? "7–9" : String(n); }
   var entriesById = new Map(vocab.map(function (entry) { return [entry.id, entry]; }));
@@ -143,7 +144,7 @@
   }
 
   function validMode(mode) { return typeof mode === "string" && Object.prototype.hasOwnProperty.call(window.HSK.MODES, mode); }
-  function validView(name) { return ["list", "kanji", "grammar", "gacha"].indexOf(name) !== -1 || validMode(name); }
+  function validView(name) { return (hasMaps && name === "map") || ["list", "kanji", "grammar", "gacha"].indexOf(name) !== -1 || validMode(name); }
 
   function loadProgress(source) {
     var saved = source;
@@ -222,10 +223,10 @@
       if (entriesById.has(Number(key)) && window.HSK_STUDY.isCalendarDay(saved.learnedDates[key])) state.learnedDates[String(Number(key))] = saved.learnedDates[key];
     });
     Object.keys(object(saved.sessions)).forEach(function (key) {
-      if (/^[1-7]:(gloss|hanzi|pinyin|listen):(normal|review|batch|card)$/.test(key)) state.sessions[key] = saved.sessions[key];
+      if (/^[1-7]:(gloss|hanzi|pinyin|listen):(normal|review|batch|card|map)$/.test(key)) state.sessions[key] = saved.sessions[key];
     });
     Object.keys(object(saved.activeKinds)).forEach(function (key) {
-      if (/^[1-7]:(gloss|hanzi|pinyin|listen)$/.test(key) && ["review", "batch", "card"].indexOf(saved.activeKinds[key]) !== -1) state.activeKinds[key] = saved.activeKinds[key];
+      if (/^[1-7]:(gloss|hanzi|pinyin|listen)$/.test(key) && ["review", "batch", "card", "map"].indexOf(saved.activeKinds[key]) !== -1) state.activeKinds[key] = saved.activeKinds[key];
     });
     for (var n = 1; n <= 7; n += 1) {
       var position = object(object(saved.listPositions)[n]);
@@ -291,14 +292,14 @@
   function setNavigation() {
     // Keep explicit shared links useful while allowing reload to keep the current screen.
     var url = new URL(window.location.href);
-    if (url.searchParams.has("level")) url.searchParams.set("level", String(level));
+    if (view === "map" || url.searchParams.has("level")) url.searchParams.set("level", String(level));
     if (url.searchParams.has("level") || url.searchParams.has("view")) url.searchParams.set("view", view);
     try { window.history.replaceState(null, "", url); } catch (error) {}
   }
 
   function activateRound() {
     var base = level + ":" + view;
-    practiceKind = ["review", "batch", "card"].indexOf(progress.activeKinds[base]) !== -1 ? progress.activeKinds[base] : "normal";
+    practiceKind = ["review", "batch", "card", "map"].indexOf(progress.activeKinds[base]) !== -1 ? progress.activeKinds[base] : "normal";
     activeSessionKey = base + ":" + practiceKind;
     var saved = progress.sessions[activeSessionKey];
     try {
@@ -312,6 +313,7 @@
       }
       var targetLimit = practiceKind === "card" ? 1 : practiceKind === "batch" ? 20 : 10;
       if (practiceKind !== "normal" && (!Array.isArray(reviewIds) || !reviewIds.length || reviewIds.length > targetLimit || new Set(reviewIds).size !== reviewIds.length || !reviewIds.every(function (id) { var entry = entriesById.get(id); return entry && entry.level === level; }))) throw new Error("invalid review");
+      if (practiceKind === "map" && (!hasMaps || (view === "listen" && !reviewIds.some(function (id) { return window.HSK.listenable(entriesById.get(id)); })))) throw new Error("invalid map practice");
       if (practiceKind === "card" && view === "listen" && !window.HSK.listenable(entriesById.get(reviewIds[0]))) throw new Error("card uses an example recording");
       round = window.HSK.buildRound(vocab, level, view, sessionSeed, reviewIds ? reviewIds.length : Number.isInteger(saved.size) && saved.size > 0 ? saved.size : 10, reviewIds);
       questionIndex = saved.questionIndex;
@@ -700,7 +702,7 @@
     if (!practicing) app.appendChild(renderTopbar());
     app.appendChild(renderSheet());
     var content = el("main", "study-content");
-    var pages = { list: renderList, gacha: renderGacha, kanji: views.renderKanji, grammar: views.renderGrammar };
+    var pages = { list: renderList, map: renderMap, gacha: renderGacha, kanji: views.renderKanji, grammar: views.renderGrammar };
     content.appendChild((pages[view] || renderPractice)(level));
     app.appendChild(content);
     app.appendChild(renderRecording());
@@ -742,7 +744,7 @@
     }
     actions.push(ui.settingsButton(openSheet));
     var nav = ui.sections([
-      { label: "単語", icon: "list", active: view === "list", choose: function () { openSection("list"); }, hooks: { "data-section": "list", "data-view": "list" } },
+      { label: "単語", icon: "list", active: view === "list" || view === "map", choose: function () { openSection("list"); }, hooks: { "data-section": "list", "data-view": "list" } },
       { label: "練習", icon: "practice", choose: function () { openSection("practice"); }, hooks: { "data-section": "practice" } },
       { label: "漢字", letter: "漢", active: view === "kanji", choose: function () { openSection("kanji"); }, hooks: { "data-section": "kanji" } },
       { label: "文法", icon: "grammar", active: view === "grammar", choose: function () { openSection("grammar"); }, hooks: { "data-section": "grammar" } },
@@ -912,6 +914,7 @@
       ["listen", "音声"]
     ];
     items.forEach(function (item) {
+      if (item[0] === "listen" && practiceKind === "map" && !reviewIds.some(function (id) { return window.HSK.listenable(entriesById.get(id)); })) return;
       if (item[0] === "listen" && practiceKind === "card" && !window.HSK.listenable(entriesById.get(reviewIds[0]))) return;
       var button = el("button", null, item[1]);
       button.appendChild(el("span", "views-rest", item[0] === "listen" ? "で選ぶ" : "を選ぶ"));
@@ -958,7 +961,7 @@
   /* English meaning, 品詞 in Japanese with the level of each use, syllabus page. */
   function renderWordDetails(entry) {
     var box = el("details", "word-example word-details");
-    box.appendChild(el("summary", null, "英語・品詞"));
+    box.appendChild(el("summary", null, hasMaps ? "英語・品詞・マップ" : "英語・品詞"));
     box.appendChild(el("p", null, "英語：" + entry.english));
     var groups = window.HSK_SYLLABUS.posGroups(entry);
     if (groups.length) {
@@ -968,6 +971,17 @@
       }).join(" ／ ")));
       if (multiple) box.appendChild(el("p", "word-details-note", "（ ）の用法は大綱で上の級に入っています。"));
     } else box.appendChild(el("p", null, "品詞：大綱では品詞の表示なし（フレーズ・成語など）"));
+    if (hasMaps) {
+      var expand = el("button", "wm-from", "この単語からマップを開く");
+      expand.type = "button";
+      expand.addEventListener("click", function () {
+        maps.fromWord(entry);
+        level = entry.level;
+        if (!preferences.pinyinChosen) preferences.showPinyin = level <= 2;
+        openSection("map");
+      });
+      box.appendChild(expand);
+    }
     if (entry.page) box.appendChild(el("p", "word-details-note", "出典：新版HSK考試大綱「詞彙大綱」p." + entry.page + "・No." + entry.id));
     return box;
   }
@@ -1076,6 +1090,54 @@
     return box;
   }
 
+  function toggleLearned(entry) {
+    var index = progress.learnedIds.indexOf(entry.id);
+    if (index === -1) {
+      progress.learnedIds.push(entry.id);
+      if (!progress.learnedDates[entry.id]) progress.learnedDates[entry.id] = window.HSK_STUDY.todayKey();
+    } else progress.learnedIds.splice(index, 1);
+    saveProgress();
+  }
+
+  var maps = hasMaps && window.HSK_WORD_MAP.create({
+    entries: entriesById, vocab: vocab, data: window.HSK_WORD_MAPS, ui: ui,
+    isLearned: function (id) { return progress.learnedIds.indexOf(id) !== -1; },
+    toggleLearned: function (entry) { toggleLearned(entry); refreshDaily(); },
+    play: playEntry, stop: stopAudio, audioNote: audioNote,
+    normalize: normalizeSearch, searchIndex: searchIndex,
+    practice: function (ids, mode) {
+      if (!ids.length) return;
+      saveProgress();
+      view = mode;
+      sessionSeed = fixedSeed;
+      startRound(ids, "map");
+      offerResume = false;
+      render();
+      focusContent();
+    }
+  });
+
+  function wordViews() {
+    var row = el("div", "wm-switch");
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", "単語の学び方");
+    [["list", "単語一覧"], ["map", "単語マップ"]].forEach(function (item) {
+      var button = el("button", null, item[1]);
+      button.type = "button";
+      button.setAttribute("data-word-view", item[0]);
+      button.setAttribute("aria-pressed", String(view === item[0]));
+      button.addEventListener("click", function () {
+        if (view !== item[0]) openSection(item[0]);
+      });
+      row.appendChild(button);
+    });
+    return row;
+  }
+
+  function renderMap() {
+    return maps.render(level, wordViews());
+  }
+
   function renderList() {
     var panel = el("section", "panel list");
     var listWords = orderedWords(false);
@@ -1159,6 +1221,7 @@
     tools.appendChild(el("p", "settings-note", "くり返しと間は「まとめて聞く」で使います。"));
 
     var main = el("div", "list-main");
+    if (hasMaps) main.appendChild(wordViews());
     var status = el("p", "search-status");
     status.setAttribute("role", "status");
     main.appendChild(status);
@@ -1295,12 +1358,7 @@
         }
         labelLearned();
         learned.addEventListener("click", function () {
-          var index = progress.learnedIds.indexOf(entry.id);
-          if (index === -1) {
-            progress.learnedIds.push(entry.id);
-            if (!progress.learnedDates[entry.id]) progress.learnedDates[entry.id] = window.HSK_STUDY.todayKey();
-          } else progress.learnedIds.splice(index, 1);
-          saveProgress();
+          toggleLearned(entry);
           labelLearned();
           updateLearned();
           refreshDaily();
@@ -1406,14 +1464,15 @@
   function practiceHead(text) {
     var head = el("header", "practice-head");
     var row = el("div", "practice-head-row");
-    var back = iconButton("icon-button back-button", "left", "単語にもどる");
+    var backText = practiceKind === "map" ? "単語マップに戻る" : "単語にもどる";
+    var back = iconButton("icon-button back-button", "left", backText);
     back.setAttribute("data-section", "list");
-    back.appendChild(el("span", "back-label", "単語にもどる"));
+    back.appendChild(el("span", "back-label", backText));
     back.addEventListener("click", function () {
       dismissResume();
       saveProgress();
       lastPracticeView = view;
-      view = "list";
+      view = hasMaps && practiceKind === "map" ? "map" : "list";
       render();
       focusContent();
     });
@@ -1437,7 +1496,7 @@
     panel.setAttribute("data-mode", view);
     var head = practiceHead("HSK " + levelName(level) + "級の練習");
     var titles = head.querySelector(".practice-titles");
-    titles.appendChild(el("p", "practice-kind", practiceKind === "review" ? "復習" : practiceKind === "card" ? "カードの復習" : practiceKind === "batch" ? "このグループの" + round.length + "語" : "ランダム" + round.length + "問"));
+    titles.appendChild(el("p", "practice-kind", practiceKind === "map" ? "単語マップ・" + round.length + "語" : practiceKind === "review" ? "復習" : practiceKind === "card" ? "カードの復習" : practiceKind === "batch" ? "このグループの" + round.length + "語" : "ランダム" + round.length + "問"));
     var numbers = el("div", "practice-numbers");
     numbers.appendChild(el("p", "progress-label", (questionIndex + 1) + " / " + round.length + " 問"));
     numbers.appendChild(el("p", "score", "正解 " + correctCount));
@@ -1667,12 +1726,12 @@
       focusContent();
     });
     actions.appendChild(restart);
-    var back = el("button", "secondary-button", "単語に戻る");
+    var back = el("button", "secondary-button", practiceKind === "map" ? "単語マップに戻る" : "単語に戻る");
     back.type = "button";
     back.setAttribute("data-return-list", "");
     back.addEventListener("click", function () {
       lastPracticeView = view;
-      view = "list";
+      view = hasMaps && practiceKind === "map" ? "map" : "list";
       render();
       focusContent();
     });
@@ -1715,7 +1774,7 @@
     if (ok) {
       correctCount += 1;
       coinEarned = rewardCoin(view + ":" + question.entryId);
-      if (practiceKind === "review" || (practiceKind === "card" && progress.reviews[question.entryId])) {
+      if (practiceKind === "review" || ((practiceKind === "card" || practiceKind === "map") && progress.reviews[question.entryId])) {
         progress.reviews[question.entryId] = window.HSK_STUDY.reviewCorrect(progress.reviews[question.entryId]);
         if (window.HSK_STUDY.isMastered(progress.reviews[question.entryId])) progress.wrongIds = progress.wrongIds.filter(function (id) { return id !== question.entryId; });
       }
