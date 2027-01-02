@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>使い方動画｜HSK 3.0 学習 1–9級</title>
+<meta name="description" content="HSK 3.0 学習 1–9級の使い方を、王先生と山本さんが動画で紹介します。">
+<meta name="theme-color" content="#7747ee">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&amp;display=swap">
+<link rel="stylesheet" href="../css/app.css?v=20270102-guide1">
+<style>
+:root{--g-bg:var(--bg);--g-card:var(--card);--g-ink:var(--ink);--g-muted:var(--muted);--g-link:var(--site-ink);--g-on:var(--site);--g-on-ink:var(--site-on);--g-soft:var(--site-soft);--g-font:var(--font-ja)}
+*{box-sizing:border-box}
+html body{margin:0;background:var(--g-bg);color:var(--g-ink);font:500 16px/1.7 var(--g-font)}
+.g{max-width:960px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left,0px)) calc(40px + env(safe-area-inset-bottom,0px))}
+.g a{color:var(--g-link);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.g a:hover{text-decoration:underline}
+.g h1{text-align:left;font-size:clamp(1.6rem,5vw,2.1rem);line-height:1.3;font-weight:800;margin:6px 0 4px}
+.g h2{font-size:1.1rem;line-height:1.5;font-weight:800;margin:24px 0 10px}
+.g p{margin:0}
+.g .lead{color:var(--g-muted);margin-bottom:14px}
+.g video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#1b2740;border-radius:16px}
+.g .note{min-height:1.7em;margin-top:6px;font-size:.9rem;color:var(--g-muted)}
+.g ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:8px}
+.g ol button{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;margin:0;padding:8px 16px;border:0;border-radius:14px;background:var(--g-card);color:var(--g-ink);font:700 1rem/1.4 var(--g-font);text-align:left;cursor:pointer;box-shadow:none}
+.g ol button:hover{background:var(--g-soft)}
+.g ol button[aria-current=true]{background:var(--g-on);color:var(--g-on-ink)}
+.g time{font-variant-numeric:tabular-nums;min-width:2.6em}
+.g :is(a,button):focus-visible{outline:3px solid var(--g-on);outline-offset:3px}
+.g .voice{margin-top:26px;font-size:.84rem;color:var(--g-muted)}
+</style>
+</head>
+<body>
+<main class="g">
+  <a href="../index.html"><span aria-hidden="true">←</span>HSK 3.0 学習へ</a>
+  <h1>使い方動画</h1>
+  <p class="lead">はじめての方へ。王先生と山本さんが、使い方を約4分で紹介します。</p>
+  <video id="v" src="guide.mp4" poster="poster.jpg" controls playsinline preload="none"></video>
+  <p class="note" id="note" role="status"></p>
+  <h2>見たいところから見る</h2>
+  <ol>
+    <li><button type="button" data-t="0.00"><time>0:00</time><span>はじめに</span></button></li>
+    <li><button type="button" data-t="16.76"><time>0:16</time><span>級と画面を選ぶ</span></button></li>
+    <li><button type="button" data-t="29.67"><time>0:29</time><span>単語を覚える</span></button></li>
+    <li><button type="button" data-t="63.61"><time>1:03</time><span>単語マップ</span></button></li>
+    <li><button type="button" data-t="99.98"><time>1:39</time><span>練習する</span></button></li>
+    <li><button type="button" data-t="121.36"><time>2:01</time><span>漢字を見る</span></button></li>
+    <li><button type="button" data-t="130.37"><time>2:10</time><span>指で書く</span></button></li>
+    <li><button type="button" data-t="157.90"><time>2:37</time><span>漢字の花</span></button></li>
+    <li><button type="button" data-t="172.86"><time>2:52</time><span>文法</span></button></li>
+    <li><button type="button" data-t="192.41"><time>3:12</time><span>サンプル問題</span></button></li>
+    <li><button type="button" data-t="219.42"><time>3:39</time><span>単語ガチャ</span></button></li>
+    <li><button type="button" data-t="232.69"><time>3:52</time><span>設定と記録</span></button></li>
+  </ol>
+  <p class="voice">音声：VOICEVOX:雀松朱司（王先生）、VOICEVOX:春日部つむぎ（山本）</p>
+</main>
+<script>
+// 動画は、再生かどこかの見出しを押したときに、はじめて読み込みます
+(function () {
+  var v = document.getElementById('v'), note = document.getElementById('note'), list = [].slice.call(document.querySelectorAll('[data-t]')), want = 0, loading = false, whole = false;
+  function play() { var p = v.play(); if (p && p.catch) p.catch(function () { if (!loading) note.textContent = '動画の再生ボタンを押してください。'; }); }
+  function jump(t) { v.currentTime = t; play(); }
+  // 途中から読めないサーバーでは、動画を全部読んでから移ります
+  function load() {
+    loading = true; note.textContent = '動画を読み込んでいます…'; v.pause();
+    fetch('guide.mp4').then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
+      v.addEventListener('loadedmetadata', function () { loading = false; whole = true; note.textContent = ''; jump(want); }, { once: true }); v.src = URL.createObjectURL(b); v.load();
+    }).catch(function () { loading = false; note.textContent = '動画を読み込めませんでした。通信を確認して、もう一度押してください。'; });
+  }
+  function go(t) {
+    want = t; if (loading) return; note.textContent = '';
+    if (v.readyState < 1) { v.addEventListener('loadedmetadata', function () { go(want); }, { once: true }); play(); return; }
+    if (!t || whole || (v.seekable.length && v.seekable.end(0) >= t - .5)) jump(t); else load();
+  }
+  document.addEventListener('click', function (event) {
+    var b = event.target.closest('[data-t]'); if (!b) return;
+    v.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); go(+b.dataset.t);
+  });
+  v.addEventListener('timeupdate', function () { var now = 0; list.forEach(function (b, i) { if (v.currentTime >= b.dataset.t - .05) now = i; }); list.forEach(function (b, i) { b.setAttribute('aria-current', i === now ? 'true' : 'false'); }); });
+  v.addEventListener('error', function () { note.textContent = '動画を読み込めませんでした。通信を確認して、ページを開き直してください。'; });
+})();
+</script>
+</body>
+</html>

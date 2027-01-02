@@ -893,8 +893,20 @@
     return box;
   }
 
+  // 使い方動画（guide/）への入口。はじめての案内と、設定のいちばん上に置きます。
+  function guideLink(className, text, note) {
+    var link = el("a", className);
+    link.href = "guide/index.html";
+    link.setAttribute("data-guide-link", "");
+    link.appendChild(ui.icon("play"));
+    link.appendChild(el("strong", null, text));
+    if (note) link.appendChild(el("span", null, note));
+    return link;
+  }
+
   function renderSheet() {
     var sheet = ui.sheet(function () { settingsOpen = false; });
+    sheet.body.appendChild(guideLink("guide-row", "使い方動画", "はじめての方へ（約4分）"));
     sheet.body.appendChild(renderDaily());
     sheet.body.appendChild(renderReviewControls());
     sheet.body.appendChild(renderSettings());
@@ -1238,7 +1250,9 @@
     if (offerResume) main.appendChild(renderResume());
     var tip = el("div", "first-use-note");
     tip.hidden = progress.tipSeen || offerResume;
-    tip.appendChild(el("p", null, "単語をタップすると音声が流れます。覚えたら ○ を押しましょう。"));
+    var tipText = el("p", null, "単語をタップすると音声が流れます。覚えたら ○ を押しましょう。");
+    tipText.appendChild(guideLink("first-use-movie", "使い方動画（約4分）"));
+    tip.appendChild(tipText);
     var dismiss = el("button", "secondary-button", "わかった");
     dismiss.type = "button";
     dismiss.addEventListener("click", function () { progress.tipSeen = true; tip.hidden = true; saveProgress(); });
